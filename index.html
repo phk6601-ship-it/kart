@@ -171,25 +171,152 @@ const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 window.closeOv = () => $('#ov').classList.remove('on');
 function openOv(h) { const o = $('#ov'); o.innerHTML = `<div class="card">${h}</div>`; o.classList.add('on'); }
 
-/* ---------------- 소리 ---------------- */
-const Snd = {
-  on: true, ctx: null,
-  init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { } } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
-  tone(f, d = .12, type = 'square', v = .07, slide = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .03);
+/* ==========================================================
+   소리 — 효과음 · 엔진 소리 · 배경음악 (모두 브라우저에서 직접 만들어요)
+   ========================================================== */
+const AU = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      try {
+        const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = C.createDynamicsCompressor(); comp.connect(C.destination);
+        this.master = C.createGain(); this.master.gain.value = .9; this.master.connect(comp);
+        this.sfx = C.createGain(); this.sfx.connect(this.master);
+        this.mus = C.createGain(); this.mus.gain.value = .38; this.mus.connect(this.master);
+        const n = C.sampleRate, b = C.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nbuf = b;
+        const pw = duty => { const N = 40, re = new Float32Array(N), im = new Float32Array(N); for (let k = 1; k < N; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty); return C.createPeriodicWave(re, im); };
+        this.pulse = pw(.25); this.pulse12 = pw(.125);
+        this.delay = C.createDelay(1); this.delay.delayTime.value = .27; const fb = C.createGain(); fb.gain.value = .32; const wet = C.createGain(); wet.gain.value = .35;
+        this.delay.connect(fb); fb.connect(this.delay); this.delay.connect(wet); wet.connect(this.mus);
+      } catch (e) { console.warn(e); this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx && Music.want && !Music.timer && Music.on) Music.play(...Music.want);
   },
-  cd() { this.tone(440, .2, 'square', .08); }, go() { this.tone(880, .5, 'square', .09); },
-  item() { this.tone(660, .07); setTimeout(() => this.tone(990, .1), 70); },
-  roll() { this.tone(500 + Math.random() * 500, .04, 'triangle', .04); },
-  boost() { this.tone(200, .4, 'sawtooth', .06, 3); }, hit() { this.tone(320, .35, 'sawtooth', .08, .25); },
-  bump() { this.tone(110, .08, 'square', .05); }, lap() { this.tone(784, .12); setTimeout(() => this.tone(1046, .16), 120); },
-  fin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, .22, 'square', .08), i * 130)); },
-  throw() { this.tone(900, .25, 'triangle', .06, .4); }, zap() { this.tone(1500, .4, 'sawtooth', .07, .1); },
 };
-addEventListener('pointerdown', () => Snd.init());
-addEventListener('keydown', () => Snd.init());
+const Snd = {
+  on: true,
+  init() { AU.init(); },
+  ok() { return this.on && AU.ctx && AU.ctx.state === 'running'; },
+  tone(f, d = .12, type = 'square', v = .07, slide = 0, delay = 0) {
+    if (!this.ok()) return; const c = AU.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay;
+    if (type === 'pulse') o.setPeriodicWave(AU.pulse); else o.type = type;
+    o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AU.sfx); o.start(t); o.stop(t + d + .03);
+  },
+  noise(d, ft, f0, f1, v, delay = 0, q = 1) {
+    if (!this.ok()) return; const c = AU.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + delay;
+    s.buffer = AU.nbuf; f.type = ft; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.03, d / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(f).connect(g).connect(AU.sfx); s.start(t, Math.random() * .5); s.stop(t + d + .05);
+  },
+  notes(list, type = 'pulse', v = .08, step = .1) { list.forEach((f, i) => f && this.tone(f, step * 1.6, type, v, 0, i * step)); },
+  cd() { this.tone(523, .22, 'pulse', .1); }, go() { this.tone(1046, .55, 'pulse', .11); this.tone(523, .55, 'triangle', .1); },
+  item() { this.notes([880, 1175, 1568], 'triangle', .09, .055); },
+  ready() { this.tone(1568, .25, 'triangle', .08); this.tone(2093, .3, 'sine', .05, 0, .06); },
+  roll() { this.tone(700 + Math.random() * 700, .035, 'triangle', .035); },
+  boost() { this.noise(.6, 'bandpass', 500, 3500, .35, 0, 1.5); this.tone(180, .5, 'sawtooth', .05, 3.5); },
+  mt() { this.noise(.35, 'bandpass', 800, 3000, .25, 0, 2); this.tone(300, .3, 'sawtooth', .04, 2.5); },
+  bump() { this.tone(140, .14, 'sine', .25, .35); this.noise(.1, 'lowpass', 900, 200, .2); },
+  ban() { this.tone(520, .12, 'sine', .12, .5); },
+  slip() { this.tone(950, .5, 'sine', .14, .18); this.noise(.45, 'bandpass', 2500, 600, .15, 0, 3); this.tone(1400, .08, 'square', .04, 1, .05); },
+  throw() { this.tone(500, .35, 'triangle', .08, 3); },
+  splash() { this.noise(.5, 'lowpass', 4000, 250, .45); this.tone(300, .25, 'sine', .1, .4); },
+  ink() { this.noise(.45, 'lowpass', 900, 120, .5); this.tone(110, .4, 'sine', .15, .5); },
+  zap() { this.noise(.5, 'highpass', 3000, 6000, .3); this.tone(1800, .45, 'sawtooth', .07, .08); },
+  shield() { this.notes([784, 988, 1175, 1568], 'triangle', .07, .05); },
+  block() { this.tone(2400, .4, 'triangle', .1); this.tone(3200, .3, 'sine', .05, 0, .04); },
+  hit() { this.splash(); },
+  lap() { this.notes([1047, 1319], 'pulse', .08, .11); },
+  final() { this.notes([784, 784, 1047, 0, 1319, 1568], 'pulse', .09, .1); },
+  fin() { this.notes([523, 659, 784, 1047, 0, 784, 1047], 'pulse', .09, .12); this.notes([262, 330, 392, 523, 0, 392, 523], 'triangle', .08, .12); },
+  ding() { this.tone(1319, .5, 'triangle', .1); this.tone(1976, .4, 'sine', .05, 0, .05); },
+  cheer() { for (let i = 0; i < 6; i++) this.noise(1.4, 'bandpass', 1200 + i * 250, 900 + i * 200, .12, i * .05, 1.2); this.fin(); },
+  spark(lv) { this.tone(lv > 1 ? 1760 : 1320, .08, 'triangle', .06); },
+};
+/* 내 카트 엔진 소리 + 드리프트 소리 (계속 나는 소리) */
+const Engine = {
+  n: null,
+  start() {
+    const C = AU.ctx; if (!C || this.n) return;
+    const o1 = C.createOscillator(), o2 = C.createOscillator(), f = C.createBiquadFilter(), g = C.createGain();
+    o1.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = -1195; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(AU.sfx);
+    const ns = C.createBufferSource(); ns.buffer = AU.nbuf; ns.loop = true; const bf = C.createBiquadFilter(); bf.type = 'bandpass'; bf.Q.value = 2.5; bf.frequency.value = 2500; const ng = C.createGain(); ng.gain.value = 0;
+    ns.connect(bf); bf.connect(ng); ng.connect(AU.sfx);
+    o1.start(); o2.start(); ns.start(); this.n = { o1, o2, f, g, ns, bf, ng };
+  },
+  update(v, drift, charge, boost, on) {
+    if (!this.n) { if (on && AU.ctx) this.start(); if (!this.n) return; }
+    const N = this.n, t = AU.ctx.currentTime, r = clamp(v / MAX_V, 0, 1.5), fr = 55 + r * 100 + (boost ? 35 : 0);
+    N.o1.frequency.setTargetAtTime(fr, t, .06); N.o2.frequency.setTargetAtTime(fr, t, .06); N.f.frequency.setTargetAtTime(350 + r * 1300, t, .08);
+    N.g.gain.setTargetAtTime(on ? .025 + r * .035 : 0, t, .1);
+    N.ng.gain.setTargetAtTime(on && drift ? .07 : 0, t, .05); N.bf.frequency.setTargetAtTime(charge > 1.6 ? 5200 : charge > .7 ? 3600 : 2200, t, .05);
+  },
+  stop() { if (!this.n) return; const N = this.n; try { N.o1.stop(); N.o2.stop(); N.ns.stop(); } catch { } N.g.disconnect(); N.ng.disconnect(); this.n = null; },
+};
+/* 배경음악 — 8마디 곡을 계속 반복해요 (숫자 = 으뜸음에서 몇 반음 위, - = 늘이기, . = 쉬기) */
+const SONGS = {
+  A: { st: 'race', ch: [[0, 4], [7, 4], [9, 3], [5, 4], [0, 4], [7, 4], [5, 4], [7, 4]],
+    mel: '0 4 7 12 - 11 7 4 | 2 7 11 14 - 12 11 7 | 9 - 7 9 12 - 9 7 | 5 9 12 9 7 - 4 2 | 12 - 12 14 16 - 14 12 | 11 - 7 - 14 - 11 - | 9 12 17 - 16 14 12 9 | 11 - 14 - 19 - - .' },
+  B: { st: 'rock', ch: [[0, 3], [8, 4], [3, 4], [10, 4], [0, 3], [8, 4], [10, 4], [7, 4]],
+    mel: '12 . 12 15 19 . 15 12 | 8 . 12 15 20 . 15 12 | 15 . 19 22 . 19 15 . | 14 17 22 - 19 - 17 14 | 24 - 22 19 - 15 12 15 | 20 - 19 15 - 12 8 12 | 17 - 14 10 14 17 22 - | 19 - 23 - 26 - - .' },
+  L: { st: 'soft', ch: [[0, 4], [9, 3], [5, 4], [7, 4], [0, 4], [9, 3], [5, 4], [7, 4]],
+    mel: '7 - 4 - 0 - 4 7 | 9 - 7 - 4 - 0 - | 5 - 9 - 12 - 9 5 | 7 - - - 11 - 14 - | 16 - 14 12 - 7 - 4 | 12 - 9 - 7 - 4 - | 5 9 12 17 - 16 14 12 | 11 - 7 - 14 - - .' },
+};
+const LOBBY_BGM = { s: 'L', t: 60, b: 108, l: 'tri' };
+const Music = {
+  on: true, timer: 0, id: null, want: null, fast: false,
+  play(key, o = {}) {
+    this.want = [key, o];
+    if (!this.on || !AU.ctx) return;
+    const id = key + JSON.stringify(o); if (this.id === id && this.timer) return;
+    this.stop(true); this.id = id; this.song = SONGS[key]; this.o = o; this.fast = false;
+    this.mel = this.song.mel.split('|').flatMap(b => b.trim().split(/\s+/));
+    this.step = 0; this.next = AU.ctx.currentTime + .1; this.timer = setInterval(() => this.tick(), 25);
+  },
+  set(b) { if (!b) return this.stop(); if (b.s) this.play(b.s, { t: b.t, b: b.b, l: b.l, e: b.e }); },
+  stop(keepWant) { clearInterval(this.timer); this.timer = 0; this.id = null; if (!keepWant) this.want = null; },
+  setOn(v) { this.on = v; if (!v) { const w = this.want; this.stop(); this.want = w; } else if (this.want) { AU.init(); this.play(...this.want); } },
+  setFast(f) { this.fast = f; },
+  tick() {
+    const C = AU.ctx; if (!C) return; if (C.state !== 'running') { this.next = C.currentTime + .05; return; }
+    const spb = 60 / ((this.o.b || 140) * (this.fast ? 1.15 : 1)) / 4;
+    if (this.next < C.currentTime - .3) this.next = C.currentTime + .02;
+    while (this.next < C.currentTime + .12) { this.playStep(this.step, this.next, spb); this.next += spb; this.step = (this.step + 1) % 128; }
+  },
+  playStep(s, t, spb) {
+    const tn = (this.o.t || 60) + (this.fast ? 1 : 0), sg = this.song, st = sg.st, bar = s >> 4, b16 = s & 15, [cr, th] = sg.ch[bar];
+    if (!(s & 1)) { const i = s >> 1, tok = this.mel[i]; if (tok !== '-' && tok !== '.') { let len = 1; while (this.mel[(i + len) % 64] === '-' && len < 8) len++; this.note(tn + +tok, t, len * 2 * spb * .9, this.o.l || 'pulse', .14, this.o.e); } }
+    if (st === 'race' && !(s & 1)) this.note(tn - 24 + cr + ((s >> 1) & 1 ? 12 : 0), t, spb * 1.6, 'triangle', .32);
+    if (st === 'rock' && !(s & 1)) this.note(tn - 24 + cr + [0, 0, 12, 0, 0, 12, 0, 7][(s >> 1) & 7], t, spb * 1.6, 'triangle', .32);
+    if (st === 'soft' && !(s & 3)) this.note(tn - 24 + cr + ((s >> 2) & 1 ? 7 : 0), t, spb * 3.5, 'triangle', .3);
+    if (st !== 'soft') this.note(tn - 12 + cr + [0, th, 7, 12][s & 3], t, spb * .8, 'square', .03);
+    else if (!(s & 1)) this.note(tn - 12 + cr + [0, th, 7, th][(s >> 1) & 3], t, spb * 1.8, 'triangle', .06);
+    const K = st === 'rock' ? [0, 6, 8, 11] : [0, 8], S = st === 'soft' ? [] : [4, 12], Hh = st === 'soft' ? [4, 12] : [0, 2, 4, 6, 8, 10, 12, 14];
+    if (K.includes(b16)) this.kick(t, st === 'soft' ? .25 : .5); if (S.includes(b16)) this.snare(t); if (Hh.includes(b16)) this.hat(t, st === 'rock' && b16 === 14, st === 'soft' ? .03 : .05);
+  },
+  note(m, t, dur, type, v, echo) {
+    const C = AU.ctx, o = C.createOscillator(), g = C.createGain(), f = 440 * Math.pow(2, (m - 69) / 12);
+    if (type === 'pulse') o.setPeriodicWave(AU.pulse); else if (type === 'pulse12') o.setPeriodicWave(AU.pulse12); else o.type = type === 'tri' ? 'triangle' : type;
+    o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.setTargetAtTime(v * .6, t + .03, .1); g.gain.setTargetAtTime(0, t + dur, .03);
+    o.connect(g); g.connect(AU.mus); if (echo) g.connect(AU.delay); o.start(t); o.stop(t + dur + .25);
+    if (type === 'tri' || type === 'sine') { const o2 = C.createOscillator(), g2 = C.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.setValueAtTime(v * .35, t); g2.gain.exponentialRampToValueAtTime(.0001, t + Math.min(.4, dur + .1)); o2.connect(g2); g2.connect(AU.mus); if (echo) g2.connect(AU.delay); o2.start(t); o2.stop(t + .5); }
+  },
+  kick(t, v) { const C = AU.ctx, o = C.createOscillator(), g = C.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.connect(g); g.connect(AU.mus); o.start(t); o.stop(t + .2); },
+  snare(t) { const C = AU.ctx, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = AU.nbuf; f.type = 'highpass'; f.frequency.value = 1400; g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.0001, t + .13); s.connect(f); f.connect(g); g.connect(AU.mus); s.start(t, Math.random() * .5); s.stop(t + .15); },
+  hat(t, open, v) { const C = AU.ctx, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(), d = open ? .22 : .04; s.buffer = AU.nbuf; f.type = 'highpass'; f.frequency.value = 7500; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(AU.mus); s.start(t, Math.random() * .5); s.stop(t + d + .02); },
+  fanfare(then) {
+    this.stop(); if (!this.on || !AU.ctx) { if (then) this.want = then; return; }
+    const C = AU.ctx, t0 = C.currentTime + .05, seq = [[0, 1], [4, 1], [7, 1], [12, 3], [7, 1], [12, 5]]; let t = t0;
+    for (const [n, l] of seq) { this.note(72 + n, t, l * .11, 'pulse', .16); this.note(60 + n, t, l * .11, 'triangle', .22); t += l * .12; }
+    this.kick(t0, .5); this.kick(t - .6, .5);
+    if (then) { this.want = then; setTimeout(() => { if (this.want === then && !this.timer) this.play(...then); }, (t - t0) * 1000 + 900); }
+  },
+};
+addEventListener('pointerdown', () => AU.init());
+addEventListener('keydown', () => AU.init());
 
 /* ==========================================================
    연결 (Firebase 또는 이 컴퓨터 안에서만)
@@ -288,25 +415,25 @@ function stadium(L, R, bump) {
   return out;
 }
 const MAPS = [
-  { k: 'forest', n: '숲 계곡', e: '🌲', d: '초록 언덕을 넘는 숲길', W: 16, R: 6, grip: 9, off: .5, hmax: 10,
+  { k: 'forest', bgm: { s: 'A', t: 60, b: 150, l: 'pulse' }, n: '숲 계곡', e: '🌲', d: '초록 언덕을 넘는 숲길', W: 16, R: 6, grip: 9, off: .5, hmax: 10,
     sky: '#8fd3ff', fog: '#d6f0ff', ground: '#6cc24a', shoulder: '#5aa83f', wall: ['#2f6fd6', '#ffffff'], road: '#55595f', curb: ['#e23b3b', '#ffffff'], bank: '#7a5a3a',
     pts: P(48, t => { const r = 150 + 30 * Math.sin(2 * t) + 22 * Math.sin(3 * t + 1.3); return [r * Math.cos(t) * 1.25, 5 + 5 * Math.sin(2 * t + .5), r * Math.sin(t)]; }) },
-  { k: 'snow', n: '빙하 능선', e: '❄️', d: '미끄러운 얼음길! 드리프트 필수', W: 17, R: 6, grip: 4.2, off: .55, hmax: 6,
+  { k: 'snow', bgm: { s: 'A', t: 55, b: 140, l: 'tri', e: 1 }, n: '빙하 능선', e: '❄️', d: '미끄러운 얼음길! 드리프트 필수', W: 17, R: 6, grip: 4.2, off: .55, hmax: 6,
     sky: '#b9dcff', fog: '#eef6ff', ground: '#f4f8ff', shoulder: '#e3eefa', wall: ['#3a8fe0', '#ffffff'], road: '#7d8fa6', curb: ['#3a8fe0', '#ffffff'], bank: '#c9dbef',
     pts: P(48, t => [225 * Math.cos(t), 3 + 3 * Math.sin(2 * t), 120 * Math.sin(t) - 30 * Math.sin(3 * t) * Math.abs(Math.sin(t))]) },
-  { k: 'desert', n: '모래 언덕', e: '🏜️', d: '모래밭에 빠지면 느려져요', W: 16, R: 8, grip: 8, off: .42, hmax: 5,
+  { k: 'desert', bgm: { s: 'B', t: 57, b: 156, l: 'pulse' }, n: '모래 언덕', e: '🏜️', d: '모래밭에 빠지면 느려져요', W: 16, R: 8, grip: 8, off: .42, hmax: 5,
     sky: '#9fd8ff', fog: '#ffe9c4', ground: '#f0cb85', shoulder: '#e7bd72', wall: ['#c2552d', '#fff2d6'], road: '#5b5650', curb: ['#e23b3b', '#ffffff'], bank: '#d9a55c',
     pts: P(48, t => { const r = 160 + 30 * Math.sin(3 * t + .5); return [r * Math.cos(t) * 1.15, 2.5 + 2.5 * Math.sin(6 * t), r * Math.sin(t)]; }) },
-  { k: 'city', n: '고가도로', e: '🌆', d: '빌딩 숲 위를 달리는 고가도로', W: 17, R: 5, grip: 9, off: .5, hmax: 12, city: 1,
+  { k: 'city', bgm: { s: 'B', t: 52, b: 164, l: 'pulse12' }, n: '고가도로', e: '🌆', d: '빌딩 숲 위를 달리는 고가도로', W: 17, R: 5, grip: 9, off: .5, hmax: 12, city: 1,
     sky: '#a9d6ff', fog: '#dde8f2', ground: '#8f969e', shoulder: '#a7adb3', wall: ['#f2f2f2', '#ff8a1f'], road: '#44474d', curb: ['#ffd23f', '#333333'], bank: '#b9bec4',
     pts: P(56, t => { const u = clamp((Math.sin(t) + .35) / 1.1, 0, 1); return [205 * sp(Math.cos(t), .6), 12 * u * u * (3 - 2 * u), 125 * sp(Math.sin(t), .6)]; }) },
-  { k: 'candy', n: '과자 나라', e: '🍭', d: '달콤한 초콜릿 길', W: 16, R: 6, grip: 9, off: .5, hmax: 4,
+  { k: 'candy', bgm: { s: 'A', t: 53, b: 160, l: 'pulse12' }, n: '과자 나라', e: '🍭', d: '달콤한 초콜릿 길', W: 16, R: 6, grip: 9, off: .5, hmax: 4,
     sky: '#ffd6f2', fog: '#fff0fa', ground: '#ffc4e6', shoulder: '#fff0c9', wall: ['#ff5fb8', '#ffffff'], road: '#6b3e2e', curb: ['#ff5fb8', '#ffffff'], bank: '#b87a4b',
     pts: P(50, t => { const r = 150 + 20 * Math.sin(5 * t + .4); return [r * Math.cos(t) * 1.15, 2 + 2 * Math.sin(3 * t), r * Math.sin(t)]; }) },
-  { k: 'space', n: '우주 정거장', e: '🪐', d: '별 사이를 떠다니는 무지개 길', W: 16, R: 5, grip: 8.5, off: .5, hmax: 0, space: 1,
+  { k: 'space', bgm: { s: 'B', t: 50, b: 138, l: 'sine', e: 1 }, n: '우주 정거장', e: '🪐', d: '별 사이를 떠다니는 무지개 길', W: 16, R: 5, grip: 8.5, off: .5, hmax: 0, space: 1,
     sky: '#0a0b2e', fog: '#0a0b2e', ground: null, shoulder: '#3b2f7a', wall: ['#28f0ff', '#ff4fd8'], road: '#2a2350', curb: ['#28f0ff', '#ff4fd8'], bank: '#1b1640',
     pts: P(56, t => { const r = 165 + 35 * Math.sin(4 * t); return [r * Math.cos(t), 10 + 7 * Math.sin(2 * t + 1), r * Math.sin(t)]; }) },
-  { k: 'school', n: '우리 학교', e: '🏫', d: '강북초 운동장을 한 바퀴!', W: 18, R: 6, grip: 9, off: .55, hmax: 0, lanes: 1,
+  { k: 'school', bgm: { s: 'A', t: 62, b: 152, l: 'pulse' }, n: '우리 학교', e: '🏫', d: '강북초 운동장을 한 바퀴!', W: 18, R: 6, grip: 9, off: .55, hmax: 0, lanes: 1,
     sky: '#8fd3ff', fog: '#e2f4ff', ground: '#73c050', shoulder: '#c98a5a', wall: ['#1f8f4e', '#ffffff'], road: '#c8553d', curb: ['#ffffff', '#ffffff'], bank: '#8a6a4a',
     pts: stadium(200, 72, 20) },
 ];
@@ -753,7 +880,8 @@ class RaceView {
     this.inp = { l: 0, r: 0, d: 0 }; this.keys = {}; this.banSeq = 0;
     this.follow = null; this.overview = false; this.camYaw = 0;
     this.pr = maxPR(); this.ft = []; this.good = 0; this.lastSend = 0; this.lastSave = 0; this.lastHud = 0; this.lastFin = 0;
-    this.lapShown = 1; this.cdLast = null; this.msgUntil = 0; this.dead = new Set();
+    this.lapShown = 1; this.cdLast = null; this.msgUntil = 0; this.dead = new Set(); this.musicOn = false; this.fastOn = false; this.finSeen = new Set(); this.lastCharge = 0;
+    Music.stop();
     if (this.mode !== 'spect') {
       this.k = newKart(this.tr, Math.max(0, o.slot | 0));
       if (this.mode === 'net') { try { const sv = JSON.parse(LS.get('kt:st') || 'null'); if (sv && sv.rid === this.rid) { Object.assign(this.k, { x: sv.x, z: sv.z, yaw: sv.yaw, idx: sv.idx, prog: sv.prog, fin: sv.fin, item: sv.item }); locate(this.k, this.tr); if (sv.fin != null) this.k.skill = .7; } } catch { } }
@@ -774,7 +902,7 @@ class RaceView {
     this.running = true; this.last = performance.now(); requestAnimationFrame(() => this.loop());
   }
   destroy() {
-    this.running = false; removeEventListener('resize', this.onResize);
+    this.running = false; removeEventListener('resize', this.onResize); Engine.stop(); Music.stop();
     if (this.kd) { removeEventListener('keydown', this.kd); removeEventListener('keyup', this.ku); }
     for (const o of Object.values(this.objs)) if (o.tag) o.tag.material.map.dispose();
     this.W.dispose(); $('#hud').innerHTML = ''; $('#game').classList.remove('on');
@@ -788,7 +916,7 @@ class RaceView {
     const h = $('#hud');
     if (this.mode === 'spect') {
       h.innerHTML = `<div class="hbar"><div class="tag">${this.m.e} ${esc(this.m.n)} · ${this.laps}바퀴</div><div class="tag" id="hT">0:00</div><div class="tag" id="hInfo"></div>
-        <button class="sm" onclick="rvCam()">🎥 <span id="hCam">전체 보기</span></button><button class="sm" id="hOpen" onclick="hostToggleOpen()"></button><button class="sm pri" onclick="hostFinish()">🏁 레이스 끝내기</button></div>
+        <button class="sm" onclick="rvCam()">🎥 <span id="hCam">전체 보기</span></button><button class="sm" id="hBgm" onclick="toggleBgm()">${Music.on ? '🎵 음악 켬' : '🔇 음악 끔'}</button><button class="sm" id="hOpen" onclick="hostToggleOpen()"></button><button class="sm pri" onclick="hostFinish()">🏁 레이스 끝내기</button></div>
         <div class="panel" id="hP"></div><canvas class="bigmini" id="mini" width="540" height="540"></canvas>
         <div class="cd" id="hC"></div><div class="msg tsh" id="hM"></div>`;
     } else {
@@ -798,7 +926,7 @@ class RaceView {
         <div class="cd" id="hC"></div><div class="finov tsh" id="hF"><b>🏁 골인!</b><span id="hFr"></span></div>
         <div class="ink" id="hInk"></div><div class="flash" id="hFl"></div>
         <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cD">🌀<small>드리프트·브레이크</small></div><div class="ctl" id="cI">·</div>
-        ${this.mode === 'preview' ? `<button class="sm pe" style="position:absolute;left:50%;top:10px;transform:translateX(-50%)" onclick="exitPreview()">✖ 미리 달리기 끝내기</button>` : ''}
+        <div class="pe" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px">${this.mode === 'preview' ? `<button class="sm" onclick="exitPreview()">✖ 미리 달리기 끝내기</button>` : ''}<button class="sm" id="hBgm" onclick="toggleBgm()">${Music.on ? '🎵' : '🔇'}</button></div>
         <div class="lockov" id="hLock"></div>`;
     }
     this.mini = $('#mini'); this.miniBg = null;
@@ -835,7 +963,7 @@ class RaceView {
     if (f.rid !== this.rid) return;
     const fresh = !replay || serverNow() - (f.at || 0) < 2500, nm = p => esc(this.pinfo(p).name);
     if (f.t === 'ban') { if (!this.dead.has(f.id)) this.addBanana(f.id, f.x, f.y, f.z); }
-    else if (f.t === 'rm') { this.dead.add(f.id); const b = this.bananas.get(f.id); if (b) { this.sc.remove(b); b.geometry.dispose(); this.bananas.delete(f.id); } }
+    else if (f.t === 'rm') { if (this.mode === 'spect' && !replay) Snd.slip(); this.dead.add(f.id); const b = this.bananas.get(f.id); if (b) { this.sc.remove(b); b.geometry.dispose(); this.bananas.delete(f.id); } }
     else if (!fresh) return;
     else if (f.t === 'bal') {
       const m = new THREE.Mesh(Sph(.55, 10, 8), new THREE.MeshLambertMaterial({ color: '#3fa9ff', emissive: '#103a6a' })); m.position.set(f.x, f.y, f.z); this.sc.add(m);
@@ -857,18 +985,18 @@ class RaceView {
   }
   hitK(k, isMe, txt) {
     if (!k || k.fin != null) return;
-    if (k.shield > 0) { k.shield = 0; if (isMe) this.msg('🛡️ 방패가 막아 줬어요!'); return; }
+    if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
     k.spin = 1.25; k.drift = 0; k.charge = 0;
-    if (isMe) { Snd.hit(); this.msg(txt); try { navigator.vibrate && navigator.vibrate(160); } catch { } }
+    if (isMe) { txt.startsWith('🍌') ? Snd.slip() : Snd.splash(); this.msg(txt); try { navigator.vibrate && navigator.vibrate(160); } catch { } }
   }
   inkMe(from) {
-    if (this.k.shield > 0) { this.k.shield = 0; this.msg('🛡️ 방패가 먹구름을 막았어요!'); return; }
+    if (this.k.shield > 0) { this.k.shield = 0; this.msg('🛡️ 방패가 먹구름을 막았어요!'); Snd.block(); return; }
     const e = $('#hInk'); if (!e) return; let h = ''; for (let i = 0; i < 9; i++) { const s = 18 + Math.random() * 26; h += `<i style="left:${Math.random() * 90 - 5}%;top:${Math.random() * 75}%;width:${s}vmin;height:${s}vmin"></i>`; }
     e.innerHTML = h; e.style.opacity = 1; clearTimeout(this.inkT); this.inkT = setTimeout(() => e.style.opacity = 0, 3200);
-    this.msg(`☁️ ${esc(this.pinfo(from).name)}의 먹구름!`); Snd.hit();
+    this.msg(`☁️ ${esc(this.pinfo(from).name)}의 먹구름!`); Snd.ink();
   }
   zapK(k, isMe, from) {
-    if (k.shield > 0) { k.shield = 0; if (isMe) this.msg('🛡️ 방패가 번개를 막았어요!'); return; }
+    if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 번개를 막았어요!'); Snd.block(); } return; }
     k.small = 3.2; k.spin = Math.max(k.spin, .6);
     if (isMe) this.msg(`⚡ ${esc(this.pinfo(from).name)}의 번개! 작아졌어요`);
   }
@@ -898,13 +1026,13 @@ class RaceView {
     else if (it === 'shield') { k.shield = 9; k.item = null; }
     else if (it === 'balloon') { const t = this.aheadOf(pid); if (t) this.emit({ t: 'bal', from: pid, to: t, x: +k.x.toFixed(2), y: +(k.y + 1.6).toFixed(2), z: +k.z.toFixed(2) }); k.item = null; }
     else if (it === 'ink' || it === 'zap') { this.emit({ t: it, from: pid, prog: Math.round(k.prog) }); k.item = null; }
-    if (isMe) { if (it === 'boost' || it === 'triple') Snd.boost(); else Snd.item(); }
+    if (isMe) { if (it === 'boost' || it === 'triple') Snd.boost(); else if (it === 'banana') Snd.ban(); else if (it === 'shield') Snd.shield(); else if (it === 'ink') Snd.throw(); }
   }
 
   /* ---------- 매 프레임 ---------- */
   stepLocal(k, inp, dt, pid, isMe, now) {
     const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) stepKart(k, inp, dt / n, this.tr, this.m);
-    if (isMe) { if (k.bumped) { k.bumped = 0; Snd.bump(); } if (k.padHit) { k.padHit = 0; Snd.boost(); } if (k.mt) { k.mt = 0; Snd.boost(); } }
+    if (isMe) { if (k.bumped) { k.bumped = 0; Snd.bump(); } if (k.padHit) { k.padHit = 0; Snd.boost(); } if (k.mt) { k.mt = 0; Snd.mt(); } }
     k.bumped = k.padHit = k.mt = 0;
     if (this.items && k.fin == null) {
       const bp = this.W.boxPos;
@@ -912,7 +1040,7 @@ class RaceView {
         if (this.boxHide[i] > now) continue; const b = bp[i]; let di = Math.abs(k.idx - b.idx); if (di > this.tr.N / 2) di = this.tr.N - di; if (di > 4) continue;
         const dx = k.x - b.x, dz = k.z - b.z; if (dx * dx + dz * dz < 2.5 * 2.5) { this.boxHide[i] = now + 2500; if (!k.item && k.itemSpin <= 0) { k.itemSpin = 1.0; if (isMe) Snd.item(); } }
       }
-      if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; } }
+      if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; if (isMe) Snd.ready(); } }
     }
     for (const [id, b] of this.bananas) { const dx = k.x - b.position.x, dz = k.z - b.position.z; if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(k.y - b.position.y) < 2) { this.dead.add(id); this.sc.remove(b); this.bananas.delete(id); this.emit({ t: 'rm', id }); this.hitK(k, isMe, '🍌 바나나를 밟았어요!'); } }
   }
@@ -921,8 +1049,9 @@ class RaceView {
     const now = performance.now(); let dt = (now - this.last) / 1000; this.last = now; if (dt > .25) dt = .25;
     const locked = this.mode !== 'preview' && lockedNow(), lk = $('#hLock');
     if (lk) { if (locked && !lk.classList.contains('on')) { lk.innerHTML = lockHtml(); lk.classList.add('on'); } else if (!locked && lk.classList.contains('on')) lk.classList.remove('on'); }
-    if (locked) return;
+    if (locked) { Engine.update(0, 0, 0, 0, false); if (this.musicOn) { Music.stop(); this.musicOn = false; } return; }
     const tR = this.tR = (serverNow() - this.startAt) / 1000, N = this.tr.N;
+    if (tR >= 0 && !this.musicOn) { this.musicOn = true; Music.set(this.m.bgm); if (this.fastOn) Music.setFast(true); }
     // 나
     const k = this.k;
     if (k) {
@@ -934,7 +1063,7 @@ class RaceView {
         else { const L = this.inp.l || this.keys.l, Rr = this.inp.r || this.keys.r, D = this.inp.d || this.keys.d; inp = { steer: (Rr ? 1 : 0) - (L ? 1 : 0), drift: !!D, brake: !!D && !L && !Rr }; }
         this.stepLocal(k, inp, dt, me, true, now);
         const lap = Math.floor(k.prog / N) + 1;
-        if (lap > this.lapShown && lap <= this.laps && k.fin == null) { this.lapShown = lap; this.msg(lap === this.laps ? '🔔 마지막 바퀴!' : `LAP ${lap} / ${this.laps}`); Snd.lap(); }
+        if (lap > this.lapShown && lap <= this.laps && k.fin == null) { this.lapShown = lap; this.msg(lap === this.laps ? '🔔 마지막 바퀴!' : `LAP ${lap} / ${this.laps}`); if (lap === this.laps) { Snd.final(); Music.setFast(true); } else Snd.lap(); }
         if (k.fin == null && k.prog >= this.laps * N) {
           k.fin = +tR.toFixed(2); k.skill = .7; k.item = null; Snd.fin(); this.sendFin();
           const rk = this.ranks().findIndex(e => e.pid === me) + 1; const f = $('#hF'); f.style.display = 'block'; $('#hFr').textContent = `${rk}등 · ${fmtT(k.fin)}`;
@@ -966,6 +1095,10 @@ class RaceView {
     if (k) others.push([me, k.x, k.z]); for (const b of this.bots) others.push([b.pid, b.k.x, b.k.z]); for (const pid in this.remote) if (pid !== me) others.push([pid, this.remote[pid].dx, this.remote[pid].dz]);
     const bumpK = (kk, pid) => { for (const [p, x, z] of others) { if (p === pid) continue; const dx = kk.x - x, dz = kk.z - z, d2 = dx * dx + dz * dz; if (d2 < 3.6 && d2 > 1e-4) { const d = Math.sqrt(d2), push = (1.9 - d) * .55; kk.x += dx / d * push; kk.z += dz / d * push; kk.v *= .985; } } };
     if (k && tR >= 0) bumpK(k, me); for (const b of this.bots) if (tR >= 0) bumpK(b.k, b.pid);
+    if (k) {
+      Engine.update(Math.hypot(k.vx, k.vz), k.drift, k.charge, k.boost > 0, Snd.on && tR >= 0);
+      const lv = c => c > 1.6 ? 2 : c > .7 ? 1 : 0; if (k.drift && lv(k.charge) > lv(this.lastCharge)) Snd.spark(lv(k.charge)); this.lastCharge = k.drift ? k.charge : 0;
+    }
     if (k) poseKart(this.meObj, k.x, k.y, k.z, k.yaw, k.slope, { spin: k.spin > 0, shield: k.shield > 0, boost: k.boost > 0, small: k.small > 0, drift: k.drift, dDir: k.dDir, charge: k.charge }, dt);
     for (const b of this.bots) poseKart(this.objs[b.pid], b.k.x, b.k.y, b.k.z, b.k.yaw, b.k.slope, { spin: b.k.spin > 0, shield: b.k.shield > 0, boost: b.k.boost > 0, small: b.k.small > 0, drift: 0 }, dt);
     // 물풍선
@@ -973,6 +1106,7 @@ class RaceView {
       const B = this.balls[i]; B.t += dt / .65; const p = this.posOf(B.to);
       if (!p || B.t >= 1) {
         this.sc.remove(B.m); B.m.geometry.dispose(); this.balls.splice(i, 1);
+        if (this.mode === 'spect') Snd.splash();
         if (B.to === me && this.k) this.hitK(this.k, true, '💧 물풍선에 맞았어요!'); else { const bb = this.bots.find(b => b.pid === B.to); if (bb) this.hitK(bb.k, false); }
         continue;
       }
@@ -1049,9 +1183,12 @@ class RaceView {
       $('#hT').textContent = '⏱ ' + fmtT(Math.max(0, tR));
       const lead = rk[0]; $('#hInfo').textContent = lead && lead.prog > -1e8 ? (lead.fin != null ? '🏁 골인 시작!' : `1등 LAP ${lapOf(lead.prog)}/${this.laps}`) : '';
       if (R && R.endAt) $('#hInfo').textContent = `⏱ ${Math.max(0, Math.ceil((R.endAt - serverNow()) / 1000))}초 뒤 끝나요`;
+      const bg = $('#hBgm'), bt = Music.on ? '🎵 음악 켬' : '🔇 음악 끔'; if (bg.textContent !== bt) bg.textContent = bt;
       const op = $('#hOpen'); const ot = G.open ? '🔒 잠그기' : '🔓 다시 열기'; if (op.textContent !== ot) op.textContent = ot;
       $('#hCam').textContent = this.overview ? '따라가기' : '전체 보기';
       const fin = R ? R.fin : {};
+      for (const pid in fin) if (!this.finSeen.has(pid)) { this.finSeen.add(pid); if (tR > 0) { this.finSeen.size === 1 ? Snd.cheer() : Snd.ding(); this.msg(`🏁 ${esc(this.pinfo(pid).name)} 골인! (${this.finSeen.size}등)`, 2200); } }
+      if (lead && lead.prog > -1e8 && !this.fastOn && lead.fin == null && lapOf(lead.prog) === this.laps && this.laps > 1) { this.fastOn = true; Music.setFast(true); Snd.final(); this.msg('🔔 1등이 마지막 바퀴!', 1800); }
       put('hP', `<h3>🏁 순위 <small style="font-size:14px;opacity:.7">${this.follow ? '· 이름을 다시 누르면 자동' : '· 이름을 누르면 따라가요'}</small></h3>` + rk.map((e, i) => { const p = this.pinfo(e.pid); return `<div class="rrow${e.pid === this.camPid ? ' f' : ''}" onclick="rvFollow('${e.pid}')"><b>${i + 1}</b><span>${CHARS[p.ch]?.e || ''}</span><span class="nm" style="color:${COLORS[p.col]}">${esc(p.name)}</span><span class="lp">${fin[e.pid] != null ? '🏁 ' + fmtT(fin[e.pid]) : e.prog > -1e8 ? `LAP ${lapOf(e.prog)}` : '대기'}</span></div>`; }).join(''));
       return;
     }
@@ -1154,6 +1291,7 @@ function render() {
     if (!G.players[me] || editing) { if (rv) rv.destroy(); return joinForm(); }
     if (G.phase === 'race' && G.race && G.race.grid.includes(me)) return ensureRace('net');
     if (rv) rv.destroy();
+    Music.set(null);
     if (G.phase === 'result' && G.results) return studentResult();
     return waitRoom();
   }
@@ -1161,6 +1299,7 @@ function render() {
   if (G.phase === 'race' && G.race) return ensureRace('spect');
   if (rv) rv.destroy();
   if (G.phase === 'result' && G.results) return hostResult();
+  Music.set(LOBBY_BGM);
   hostLobby();
 }
 let building = false;
@@ -1195,7 +1334,7 @@ function listenRoom() {
 }
 window.enter = () => {
   const c = $('#jc') ? $('#jc').value.trim() : new URLSearchParams(location.search).get('c'); if (!/^\d{4}$/.test(c || '')) return toast('방 번호 4자리를 넣어 주세요');
-  code = c; role = 'player'; G = null; Snd.on = LS.get('kt:snd') !== '0'; render();
+  code = c; role = 'player'; G = null; Snd.on = LS.get('kt:snd') !== '0'; Music.on = LS.get('kt:bgm') === '1'; render();
   Net.watchPub(code, g => { G = g; render(); });
   Net.watchBeat(code, v => { if (v !== beatVal) { const was = teacherAway(), first = !beatVal; beatVal = v; beatAt = first && Math.abs(Date.now() - v) > 10000 ? 0 : Date.now(); if (G && was !== teacherAway()) render(); } });
   listenRoom();
@@ -1211,7 +1350,7 @@ window.resumeRoom = async () => {
   code = s.code; role = 'host'; G = g; hostGo(); H.pub();
 };
 function hostGo() {
-  Snd.on = LS.get('kt:hsnd') !== '0';
+  Snd.on = LS.get('kt:hsnd') !== '0'; Music.on = LS.get('kt:hbgm') !== '0';
   Net.hostListen(code, a => H.act(a));
   listenRoom();
   setInterval(() => H.tick(), 400);
@@ -1249,6 +1388,7 @@ window.cancelEdit = () => { editing = false; screen = ''; render(); };
 window.editMe = () => { editing = true; screen = ''; render(); };
 window.fullScr = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => { })).call(d); };
 window.setQ = q => { LS.set('kt:q', q); screen = ''; render(); };
+window.toggleBgm = () => { AU.init(); Music.setOn(!Music.on); LS.set(role === 'host' ? 'kt:hbgm' : 'kt:bgm', Music.on ? '1' : '0'); const b = $('#hBgm'); if (b) b.textContent = rv && rv.mode === 'spect' ? (Music.on ? '🎵 음악 켬' : '🔇 음악 끔') : (Music.on ? '🎵' : '🔇'); if (!rv) { screen = ''; render(); } };
 window.toggleSnd = () => { Snd.on = !Snd.on; LS.set(role === 'host' ? 'kt:hsnd' : 'kt:snd', Snd.on ? '1' : '0'); Snd.init(); Snd.item(); screen = ''; render(); };
 const qSeg = () => `<span class="seg">${[['auto', '자동'], ['low', '낮게'], ['high', '높게']].map(([k, n]) => `<button class="${qset() === k ? 'on' : ''}" onclick="setQ('${k}')">${n}</button>`).join('')}</span>`;
 function waitRoom() {
@@ -1261,7 +1401,7 @@ function waitRoom() {
     <div class="jua" style="font-size:24px;margin:6px 0">${busy ? '🏁 친구들이 달리는 중이에요!<br><span style="font-size:18px">다음 판에 같이 달려요</span>' : '선생님이 출발을 누르면 시작해요!'}</div>
     <p style="font-size:18px">다음 맵: <b>${mp.e} ${esc(mp.n)}</b> · ${G.laps}바퀴 · 아이템 ${G.items ? '켜짐' : '꺼짐'}<br>함께 달리는 친구 <b>${Object.keys(G.players).length}명</b></p>
     <div class="note" style="text-align:center;font-size:16px">◀ ▶ 로 방향을 바꿔요 · 🌀를 꾹 누른 채 꺾으면 드리프트 → 놓으면 부스터!<br>❓상자를 먹고 오른쪽 아래 버튼을 누르면 아이템을 써요 <span class="rot"><br>📱 태블릿을 <b>가로</b>로 들어 주세요</span></div>
-    <div class="row" style="margin-top:12px"><button class="sm" onclick="editMe()">🎨 캐릭터 바꾸기</button><button class="sm" onclick="fullScr()">📺 전체 화면</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊 소리 켬' : '🔇 소리 끔'}</button></div>
+    <div class="row" style="margin-top:12px"><button class="sm" onclick="editMe()">🎨 캐릭터 바꾸기</button><button class="sm" onclick="fullScr()">📺 전체 화면</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊 효과음 켬' : '🔇 효과음 끔'}</button><button class="sm" onclick="toggleBgm()">${Music.on ? '🎵 배경음악 켬' : '🎵 배경음악 끔'}</button></div>
     <div class="row" style="margin-top:10px;font-family:'Jua'">그래픽 ${qSeg()}</div>
   </div></div>`;
 }
@@ -1313,7 +1453,7 @@ function hostLobby() {
      <div class="logo" style="font-size:34px">🏎️ 우리반<br>카트 레이싱</div>
      <div class="jua" style="font-size:18px">방 번호</div><div class="code">${code}</div>
      <div class="qr" style="width:190px">${qr}</div><div class="url">${esc(joinUrl())}</div>
-     <div class="row" style="margin-top:10px"><button class="sm" onclick="qrPop()">🔍 QR 크게</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊' : '🔇'}</button></div>
+     <div class="row" style="margin-top:10px"><button class="sm" onclick="qrPop()">🔍 QR 크게</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊 효과음' : '🔇 효과음'}</button><button class="sm" onclick="toggleBgm()">${Music.on ? '🎵 음악' : '🔇 음악'}</button></div>
      <button class="${G.open ? 'ok' : 'pri'}" style="width:100%;margin-top:12px" onclick="hostToggleOpen()">${G.open ? '🔓 게임 켜짐 (누르면 잠금)' : '🔒 잠겨 있음 (누르면 켜기)'}</button>
      <p style="font-size:13px;margin:8px 0 0;text-align:left">잠그면 학생 태블릿이 바로 멈춰요. 이 화면을 닫아도 10초쯤 뒤 저절로 잠겨요.</p>
      ${Net.mode === 'local' ? `<p class="note">연습 모드 — 이 컴퓨터 안에서만 연결돼요.${Net.error ? '<br>⚠ ' + esc(Net.error) : ''}</p>` : ''}
@@ -1334,7 +1474,9 @@ function hostLobby() {
       : `${seasonTable()}<div class="row" style="margin-top:10px"><button class="sm" onclick="resetSeason()">🧹 점수 지우기</button></div>`}
    </div></div>`;
 }
+let lastFan = null;
 function hostResult() {
+  if (lastFan !== (G.race && G.race.id)) { lastFan = G.race && G.race.id; Music.fanfare([LOBBY_BGM.s, { t: LOBBY_BGM.t, b: LOBBY_BGM.b, l: LOBBY_BGM.l }]); }
   setScreen('hres'); const res = G.results, top = [res[1], res[0], res[2]];
   const hs = ['130px', '180px', '100px'], cs = ['#c0c6d0', '#ffd23f', '#e8a46a'], nums = [2, 1, 3];
   app.innerHTML = `<div class="center"><div class="card" style="width:min(900px,100%);text-align:center">
@@ -1349,7 +1491,7 @@ function hostResult() {
 }
 
 /* ---------------- 시작 ---------------- */
-if (!firebaseConfig.databaseURL) window.__kt = { get rv() { return rv; }, get G() { return G; }, get code() { return code; }, H, MAPS };
+if (!firebaseConfig.databaseURL) window.__kt = { get rv() { return rv; }, get G() { return G; }, get code() { return code; }, H, MAPS, AU, Music, Engine };
 (async () => {
   app.innerHTML = `<div class="center"><div class="card" style="text-align:center"><div style="font-size:70px">🏎️</div><h2>준비 중…</h2></div></div>`;
   await Net.init();

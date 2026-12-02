@@ -152,6 +152,7 @@ const MAX_V = 30;              // 최고 속도(m/s) — 화면에는 ×5 해서
 const BOOST_V = 1.45;          // 부스터 속도 배수
 const FINISH_GRACE = 40;       // 1등이 들어온 뒤 기다려 주는 시간(초)
 const SEND_MS = 125;           // 내 위치를 보내는 간격(ms)
+const CATCHUP = .06;           // 뒤처진 친구일수록 최고 속도가 조금 올라가요 (꼴찌 +6%, 0이면 끄기)
 const POINTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2];   // 등수별 점수 (11등부터 골인 2점, 못 들어오면 1점)
 /* ==========================================================
    작은 도구들
@@ -459,6 +460,22 @@ function trackData(mi) {
     rows: [.14, .4, .64, .9].map(f => Math.round(f * N)),
   };
   tr.dmin = m.W / 2 + m.R + 4 + (m.city || m.space ? 2 : (m.hmax || 0) * 1.6);
+  /* 장애물 — 출발 직후 구간에 많이, 가운데 구간에 조금 (모든 친구 화면에서 같은 자리·같은 움직임) */
+  const RO = rng(4321 + mi * 97), avoid = i => [...tr.rows, ...tr.pads.map(p => p.idx)].some(j => Math.abs(i - j) < 10);
+  tr.obs = []; tr.mov = [];
+  const zone = (a, b, step, movEvery) => {
+    let n = 0;
+    for (let i = Math.round(a * N); i < b * N; i += step) {
+      if (avoid(i)) continue; n++;
+      if (movEvery && n % movEvery === 0) { tr.mov.push({ idx: i, amp: m.W / 2 - 1.3, w: .9 + RO() * .7, ph: RO() * TAU }); continue; }
+      const slots = [-6, -3, 0, 3, 6].map(v => v * m.W / 16).sort(() => RO() - .5), cnt = 2 + (RO() < .45 ? 1 : 0);
+      for (const d of slots.slice(0, cnt)) tr.obs.push({ idx: i + Math.round((RO() - .5) * 4), d: d + (RO() - .5) * 1.2, r: RO() * TAU });
+    }
+  };
+  zone(OBST_FROM, OBST_TO, 26, 3);
+  zone(.5, .76, 48, 2);
+  tr.obsZone = Math.round(OBST_FROM * N);
+  for (const o of tr.obs) { const s = S[((o.idx % N) + N) % N]; o.x = s.x + s.nx * o.d; o.z = s.z + s.nz * o.d; o.y = s.y; o.idx = ((o.idx % N) + N) % N; }
   return tr;
 }
 function nearD(tr, x, z, lim) {
@@ -599,10 +616,19 @@ function buildWorld(mi, q) {
   // 꾸미기
   const DM = tr.dmin;
   THEMES[m.k](sc, tr, R, q, DM, at);
+  // 장애물 모양
+  const OB = OBST_LOOK[m.k];
+  inst(sc, OB.s(), tr.obs.map(o => ({ x: o.x, y: o.y + .06, z: o.z, r: o.r, s: 1 })));
+  const movMesh = new THREE.InstancedMesh(OB.m(), vcMat(), Math.max(1, tr.mov.length)); movMesh.count = tr.mov.length; sc.add(movMesh);
+  const sign = MG(cg(T(Cyl(.12, .12, 3.2, 6), 0, 1.6, 0), '#666'), cg(T(Cyl(1.05, 1.05, .12, 3), 0, 3.6, 0, Math.PI / 2, 0, Math.PI / 2), '#ffd21f'), cg(T(Cyl(.8, .8, .14, 3), 0, 3.6, .02, Math.PI / 2, 0, Math.PI / 2), '#e8233f'));
+  { const i0 = tr.obsZone - 8, s0 = S[i0]; inst(sc, sign, [-1, 1].map(sg => { const p = at(i0, sg * (W / 2 + Rr + 1.6), 0); return { x: p[0], y: p[1], z: p[2], r: Math.atan2(s0.tx, s0.tz) + Math.PI, s: 1.2 }; })); }
   if (!m.space) { const cloud = MG(cg(Sph(5, 8, 6), '#fff'), cg(T(Sph(4, 8, 6), 5, -1, 1), '#fff'), cg(T(Sph(3.6, 8, 6), -5, -1, -1), '#fff'), cg(T(Sph(3, 8, 6), 2, 2.5, 0), '#fff')); inst(sc, cloud, ring(tr, R, 14, -60, 250).map(p => ({ ...p, y: 80 + R() * 50, s: 1.5 + R() * 2 })), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); }
   const W0 = { sc, tr, boxMesh, boxPos, t: 0 };
-  W0.update = (dt, now, hidden, cam) => {
+  W0.movPos = tRace => tr.mov.map(o => { const s = S[o.idx], d = o.amp * Math.sin(o.w * Math.max(0, tRace) + o.ph); return { x: s.x + s.nx * d, y: s.y, z: s.z + s.nz * d, idx: o.idx }; });
+  W0.update = (dt, now, hidden, cam, tRace = 0) => {
     W0.t += dt;
+    W0.movPos(tRace).forEach((p, i) => { const o = tr.mov[i]; _o.position.set(p.x, p.y, p.z); _o.rotation.set(m.city ? 0 : W0.t * 3, Math.atan2(S[o.idx].nx, S[o.idx].nz) + (m.city ? (Math.cos(o.w * Math.max(0, tRace) + o.ph) > 0 ? 0 : Math.PI) : 0), 0); _o.scale.setScalar(1); _o.updateMatrix(); movMesh.setMatrixAt(i, _o.matrix); });
+    movMesh.instanceMatrix.needsUpdate = true;
     boxPos.forEach((b, i) => { const vis = !(hidden && hidden[i] > now); _o.position.set(b.x, b.y + Math.sin(W0.t * 2 + i) * .25, b.z); _o.rotation.set(W0.t * .7, W0.t * 1.1 + i, 0); _o.scale.setScalar(vis ? 1 : 0.001); _o.updateMatrix(); boxMesh.setMatrixAt(i, _o.matrix); });
     boxMesh.instanceMatrix.needsUpdate = true;
     if (W0.snow && cam) { const p = W0.snow.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (6 + (i % 7)); if (a[i + 1] < -5) a[i + 1] += 70; } p.needsUpdate = true; W0.snow.position.set(Math.round(cam.position.x / 4) * 4, cam.position.y - 10, Math.round(cam.position.z / 4) * 4); }
@@ -611,6 +637,21 @@ function buildWorld(mi, q) {
   W0.dispose = () => { sc.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(mm => { if (mm === VC) return; if (mm.map) mm.map.dispose(); mm.dispose(); }); }); };
   return W0;
 }
+
+/* ---------------- 장애물 모양 (s: 가만히 있는 것, m: 좌우로 움직이는 것) ---------------- */
+const OBST_FROM = .05, OBST_TO = .34;    // 한 바퀴 중 장애물을 많이 둘 구간 (0=출발선, 1=한 바퀴)
+const cone = () => MG(cg(T(Box(1.4, .15, 1.4), 0, .08, 0), '#ff7a1a'), cg(T(Cone(.6, 1.6, 10), 0, .95, 0), '#ff7a1a'), cg(T(Cyl(.36, .45, .3, 10), 0, .95, 0), '#ffffff'));
+const ballG = (c1, c2) => MG(cg(T(Sph(1.8, 14, 10), 0, 1.8, 0), c1), cg(T(new THREE.TorusGeometry(1.8, .18, 6, 20), 0, 1.8, 0), c2), cg(T(new THREE.TorusGeometry(1.8, .18, 6, 20), 0, 1.8, 0, 0, Math.PI / 2), c2));
+const rockG = c => MG(cg(T(new THREE.DodecahedronGeometry(1.1, 0), 0, .7, 0, 0, 0, 0, 1.2, .9, 1), c), cg(T(new THREE.DodecahedronGeometry(.6, 0), .9, .4, .3), c));
+const OBST_LOOK = {
+  forest: { s: () => MG(cg(T(Cyl(.55, .55, 3.2, 10), 0, .55, 0, 0, 0, Math.PI / 2), '#8b5a2b'), cg(T(Cyl(.45, .45, 3.25, 10), 0, .55, 0, 0, 0, Math.PI / 2), '#d9a66b')), m: () => ballG('#8a8f96', '#6b7078') },
+  snow: { s: () => MG(cg(T(Box(1.6, 1.4, 1.6), 0, .7, 0), '#a8dcff'), cg(T(Box(1, .5, 1), .2, 1.65, .1), '#d6efff')), m: () => ballG('#ffffff', '#d6e8fa') },
+  desert: { s: () => rockG('#d98b4a'), m: () => MG(cg(T(new THREE.IcosahedronGeometry(1.7, 1), 0, 1.7, 0), '#b08850'), cg(T(new THREE.IcosahedronGeometry(1.2, 0), 0, 1.7, 0), '#8a6a3a')) },
+  city: { s: cone, m: () => MG(cg(T(Box(2.2, 1, 4), 0, .9, 0), '#2f7cff'), cg(T(Box(1.9, .8, 2.2), 0, 1.75, -.2), '#bfe3ff'), ...[[-1, 1.3], [1, 1.3], [-1, -1.3], [1, -1.3]].map(([x, z]) => cg(T(Cyl(.45, .45, .35, 10), x * 1.05, .45, z, 0, 0, Math.PI / 2), '#222'))) },
+  candy: { s: () => MG(cg(T(new THREE.SphereGeometry(1.1, 12, 8, 0, TAU, 0, Math.PI / 2), 0, 0, 0, 0, 0, 0, 1, 1.2, 1), '#ff5f8a'), cg(T(Sph(.25, 6, 4), 0, 1.4, 0), '#ffffff')), m: () => ballG('#ff9ad5', '#ffffff') },
+  space: { s: () => MG(cg(T(new THREE.OctahedronGeometry(.9, 0), 0, 1.1, 0, 0, 0, 0, 1, 1.6, 1), '#28f0ff'), cg(T(new THREE.OctahedronGeometry(.5, 0), .8, .6, 0, 0, 0, .5, 1, 1.5, 1), '#ff4fd8')), m: () => MG(cg(T(new THREE.DodecahedronGeometry(1.8, 0), 0, 1.8, 0), '#8a84a3'), cg(T(Sph(.5, 6, 4), 1, 2.6, 1.2), '#6b6585')) },
+  school: { s: cone, m: () => MG(cg(T(Sph(1.8, 16, 12), 0, 1.8, 0), '#ffffff'), ...[[0, 1], [1, 0], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => cg(T(Cyl(.55, .55, .1, 5), a * 1.25, 1.8 + b * 1.25, a || b ? 0 : 1.76, Math.PI / 2, 0, 0), '#222'))) },
+};
 
 /* ---------------- 맵마다 꾸미기 ---------------- */
 const tree = (a, b) => MG(cg(T(Cyl(.35, .5, 2.4, 6), 0, 1.2, 0), '#8b5a2b'), cg(T(Cone(2.4, 3.6, 7), 0, 3.6, 0), a), cg(T(Cone(1.8, 3, 7), 0, 5.4, 0), b));
@@ -811,7 +852,7 @@ function newKart(tr, slot) {
 function stepKart(k, inp, dt, tr, m) {
   locate(k, tr);
   const off = Math.abs(k.d) > tr.W / 2 + .4;
-  let target = MAX_V * k.skill * (k.small > 0 ? .62 : 1);
+  let target = MAX_V * k.skill * (k.cu || 1) * (k.small > 0 ? .62 : 1);
   if (off && k.boost <= 0) target *= m.off;
   if (inp.brake) target *= .3;
   if (k.boost > 0) target = Math.max(target, MAX_V * BOOST_V);
@@ -845,6 +886,9 @@ function stepKart(k, inp, dt, tr, m) {
   k.wrong = along < -3 ? k.wrong + dt : 0;
   for (const p of tr.pads) { let di = k.idx - p.idx; if (di > tr.N / 2) di -= tr.N; if (di < -tr.N / 2) di += tr.N; if (di >= -3 && di <= 3 && Math.abs(k.d - p.d) < 2.1) { if (k.padT <= 0) { k.boost = Math.max(k.boost, 1.1); k.padHit = 1; } k.padT = .5; } }
   k.padT -= dt;
+}
+function dodge(k, tr) {   // 로봇: 앞에 있는 장애물을 피해 차선을 바꿔요
+  for (const o of tr.obs) { let di = o.idx - k.idx; if (di < -tr.N / 2) di += tr.N; if (di > tr.N / 2) di -= tr.N; if (di > 3 && di < 26 && Math.abs(o.d - k.lane) < 2.6) { k.lane = clamp(o.d + (o.d > 0 ? -3.6 : 3.6), -6, 6); break; } }
 }
 function aiInput(k, tr, lane) {
   const S = tr.S, N = tr.N, look = 7 + Math.floor(Math.max(0, k.v) * .45), s = S[(k.idx + look) % N];
@@ -1042,6 +1086,20 @@ class RaceView {
       }
       if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; if (isMe) Snd.ready(); } }
     }
+    // 장애물에 부딪히기
+    if (k.fin == null && this.tR > 0) {
+      k.obsCd = (k.obsCd || 0) - dt;
+      const near = o => { let di = Math.abs(k.idx - o.idx); if (di > this.tr.N / 2) di = this.tr.N - di; return di < 6; };
+      const bump = (x, z, r, txt) => {
+        const dx = k.x - x, dz = k.z - z, d2 = dx * dx + dz * dz; if (d2 > r * r) return;
+        const d = Math.sqrt(d2) || .01; k.x = x + dx / d * r; k.z = z + dz / d * r;
+        if (k.obsCd > 0) return; k.obsCd = 1.2; k.v *= .45; k.vx *= .45; k.vz *= .45;
+        if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
+        k.spin = Math.max(k.spin, .8); k.drift = 0; k.charge = 0; if (isMe) { this.msg(txt, 1200); Snd.bump(); Snd.slip(); try { navigator.vibrate && navigator.vibrate(120); } catch { } }
+      };
+      for (const o of this.tr.obs) if (near(o)) bump(o.x, o.z, 1.9, '💥 쿵! 장애물에 부딪혔어요');
+      this.W.movPos(this.tR || 0).forEach(p => near(p) && bump(p.x, p.z, 2.6, '💥 데굴데굴! 피하지 못했어요'));
+    }
     for (const [id, b] of this.bananas) { const dx = k.x - b.position.x, dz = k.z - b.position.z; if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(k.y - b.position.y) < 2) { this.dead.add(id); this.sc.remove(b); this.bananas.delete(id); this.emit({ t: 'rm', id }); this.hitK(k, isMe, '🍌 바나나를 밟았어요!'); } }
   }
   loop() {
@@ -1051,6 +1109,11 @@ class RaceView {
     if (lk) { if (locked && !lk.classList.contains('on')) { lk.innerHTML = lockHtml(); lk.classList.add('on'); } else if (!locked && lk.classList.contains('on')) lk.classList.remove('on'); }
     if (locked) { Engine.update(0, 0, 0, 0, false); if (this.musicOn) { Music.stop(); this.musicOn = false; } return; }
     const tR = this.tR = (serverNow() - this.startAt) / 1000, N = this.tr.N;
+    if (tR > .6 && !this.zoneWarned) { this.zoneWarned = 1; this.msg('⚠ 앞에 장애물 구간! 요리조리 피해요', 2400); }
+    if (now - (this.lastCu || 0) > 500) {   // 뒤처진 친구일수록 조금 더 빨라져요
+      this.lastCu = now; const r = this.ranks(), n = r.length;
+      r.forEach((e, i) => { const kk = e.pid === me ? this.k : (this.bots.find(b => b.pid === e.pid) || {}).k; if (kk) kk.cu = n > 1 && kk.fin == null ? 1 + CATCHUP * i / (n - 1) : 1; });
+    }
     if (tR >= 0 && !this.musicOn) { this.musicOn = true; Music.set(this.m.bgm); if (this.fastOn) Music.setFast(true); }
     // 나
     const k = this.k;
@@ -1059,7 +1122,7 @@ class RaceView {
       else {
         let inp;
         if (k.fin != null) inp = aiInput(k, this.tr, k.lane ?? (k.lane = (Math.random() - .5) * 6));
-        else if (AUTO) { inp = aiInput(k, this.tr, k.lane ?? (k.lane = (Math.random() - .5) * 6)); if (k.item && Math.random() < dt * .5) this.useItem(k, me); }
+        else if (AUTO) { if (k.lane == null) k.lane = (Math.random() - .5) * 6; dodge(k, this.tr); inp = aiInput(k, this.tr, k.lane); if (k.item && Math.random() < dt * .5) this.useItem(k, me); }
         else { const L = this.inp.l || this.keys.l, Rr = this.inp.r || this.keys.r, D = this.inp.d || this.keys.d; inp = { steer: (Rr ? 1 : 0) - (L ? 1 : 0), drift: !!D, brake: !!D && !L && !Rr }; }
         this.stepLocal(k, inp, dt, me, true, now);
         const lap = Math.floor(k.prog / N) + 1;
@@ -1074,7 +1137,7 @@ class RaceView {
     for (const b of this.bots) {
       if (tR < 0) continue; const bk = b.k;
       if (Math.random() < dt * .3) bk.lane = clamp(bk.lane + (Math.random() - .5) * 4, -5, 5);
-      this.stepLocal(bk, aiInput(bk, this.tr, bk.lane), dt, b.pid, false, now);
+      dodge(bk, this.tr); this.stepLocal(bk, aiInput(bk, this.tr, bk.lane), dt, b.pid, false, now);
       if (bk.item && !b.useAt) b.useAt = now + 1200 + Math.random() * 3500;
       if (b.useAt && now > b.useAt) { b.useAt = 0; this.useItem(bk, b.pid); }
       if (bk.fin == null && bk.prog >= this.laps * N) { bk.fin = +tR.toFixed(2); bk.skill = .7; }
@@ -1113,7 +1176,7 @@ class RaceView {
       B.m.position.set(B.from.x + (p[0] - B.from.x) * B.t, B.from.y + (p[1] + 1 - B.from.y) * B.t + Math.sin(B.t * Math.PI) * 6, B.from.z + (p[2] - B.from.z) * B.t);
     }
     for (const b of this.bananas.values()) b.rotation.y += dt * 1.5;
-    this.W.update(dt, now, this.boxHide, this.cam);
+    this.W.update(dt, now, this.boxHide, this.cam, tR);
     this.updCam(dt, tR);
     this.R.render(this.sc, this.cam);
     if (now - this.lastHud > 110) { this.lastHud = now; this.hud(tR); }

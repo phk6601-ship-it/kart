@@ -910,10 +910,22 @@ function aiInput(k, tr, lane) {
    ========================================================== */
 let renderer = null, rv = null;
 const posLatest = {}, fxLog = [];
+function freshCanvas() { const old = $('#cv'), c = document.createElement('canvas'); c.id = 'cv'; old.replaceWith(c); return c; }
 function getRenderer() {
-  if (renderer) return renderer;
-  renderer = new THREE.WebGLRenderer({ canvas: $('#cv'), antialias: !isTouch, powerPreference: 'high-performance' });
-  return renderer;
+  if (renderer && !renderer.getContext().isContextLost()) return renderer;
+  if (renderer) { try { renderer.dispose(); } catch { } renderer = null; freshCanvas(); }
+  // 태블릿마다 3D를 켜는 방법이 조금씩 달라서, 안 되면 더 가벼운 설정으로 다시 시도해요
+  const tries = [{ antialias: !isTouch, powerPreference: 'high-performance' }, { antialias: false }, { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false, precision: 'mediump' }];
+  let err = null;
+  for (let i = 0; i < tries.length; i++) {
+    try {
+      const cv = i ? freshCanvas() : $('#cv');
+      renderer = new THREE.WebGLRenderer({ canvas: cv, ...tries[i] });
+      cv.addEventListener('webglcontextlost', e => e.preventDefault());
+      return renderer;
+    } catch (e) { err = e; renderer = null; }
+  }
+  const e = new Error('WEBGL'); e.cause = err; throw e;
 }
 const qset = () => LS.get('kt:q') || 'auto';
 const quality = () => { const q = qset(); return q === 'low' ? .45 : q === 'high' ? 1 : (isTouch ? .6 : 1); };
@@ -941,7 +953,7 @@ class RaceView {
       this.meInfo = o.meInfo; this.meObj = makeKartObj(this.sc, this.meInfo, true); this.camYaw = this.k.yaw;
     }
     if (this.mode === 'preview') {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < Math.min(BOT_NAMES.length, o.bots ?? 5); i++) {
         const info = { name: BOT_NAMES[i], ch: Math.floor(Math.random() * CHARS.length), col: (i + 2) % COLORS.length };
         const k = newKart(this.tr, i + 1); k.skill = .86 + Math.random() * .1; k.lane = (Math.random() - .5) * 6;
         this.bots.push({ pid: 'bot' + i, info, k, useAt: 0 }); this.objs['bot' + i] = makeKartObj(this.sc, info, false);
@@ -1416,8 +1428,19 @@ async function ensureRace(mode) {
   building = true; await fontsReady(); building = false;
   if (!G || G.phase !== 'race' || !G.race || G.race.id !== R.id || rv) return render();
   try { rv = new RaceView({ mode, rid: R.id, map: R.map, laps: R.laps, items: R.items, startAt: R.startAt, slot: R.grid.indexOf(me), meInfo: mode === 'net' ? G.players[me] : null }); }
-  catch (e) { console.error(e); toast('3D 화면을 만들지 못했어요. 그래픽을 「낮게」로 바꿔 보세요'); }
+  catch (e) { console.error(e); if (rv) { try { rv.destroy(); } catch { } } rv = null; show3dError(e); }
 }
+function show3dError(e) {
+  const gl = e && e.message === 'WEBGL';
+  $('#game').classList.remove('on');
+  openOv(gl ? `<div style="font-size:60px">🖥️</div><h2 style="margin:6px 0">이 기기에서 3D 화면이 켜지지 않아요</h2>
+    <p style="text-align:left;font-size:17px;line-height:1.6">① 크롬에 열려 있는 <b>다른 탭(특히 다른 게임)</b>을 모두 닫아요<br>② 크롬을 완전히 껐다가 다시 열어요<br>③ 그래도 안 되면 태블릿을 다시 켜요</p>
+    <button class="pri" onclick="retry3d()">🔁 다시 해 보기</button>`
+    : `<div style="font-size:60px">😵</div><h2 style="margin:6px 0">게임 화면을 여는 중에 문제가 생겼어요</h2><p>이 화면을 찍어서 선생님께 보여 주세요.</p>
+    <p style="font-size:13px;background:#f3f3f3;border-radius:8px;padding:8px;word-break:break-all;text-align:left">${esc(String(e && (e.stack || e.message) || e)).slice(0, 400)}</p>
+    <button class="pri" onclick="retry3d()">🔁 다시 해 보기</button>`);
+}
+window.retry3d = () => { closeOv(); screen = ''; render(); };
 
 /* ---------------- 처음 화면 ---------------- */
 function home() {
@@ -1541,7 +1564,8 @@ window.preview = async () => {
   if (rv) return; await fontsReady();
   const mi = G.map < 0 ? Math.floor(Math.random() * MAPS.length) : G.map;
   setScreen('preview'); app.innerHTML = '';
-  rv = new RaceView({ mode: 'preview', rid: 'pv' + Date.now(), map: mi, laps: G.laps, items: G.items, startAt: serverNow() + 5200, slot: 0, meInfo: { name: '선생님', ch: 0, col: 0 } });
+  try { rv = new RaceView({ mode: 'preview', rid: 'pv' + Date.now(), map: mi, laps: G.laps, items: G.items, startAt: serverNow() + 5200, slot: 0, meInfo: { name: '선생님', ch: 0, col: 0 } }); }
+  catch (e) { console.error(e); rv = null; show3dError(e); }
 };
 window.exitPreview = () => { if (rv) rv.destroy(); screen = ''; render(); };
 function seasonTable() {

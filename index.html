@@ -152,6 +152,8 @@ const MAX_V = 30;              // 최고 속도(m/s) — 화면에는 ×5 해서
 const BOOST_V = 1.45;          // 부스터 속도 배수
 const FINISH_GRACE = 40;       // 1등이 들어온 뒤 기다려 주는 시간(초)
 const SEND_MS = 125;           // 내 위치를 보내는 간격(ms)
+const BOUNCE = .7;             // 부딪혔을 때 튕기는 정도 (0 = 안 튕김, 1 = 아주 많이)
+const STUN = 1;                // 부딪힌 뒤 비틀거리는 시간 배수 (1 = 약 0.6~1.4초)
 const CATCHUP = .06;           // 뒤처진 친구일수록 최고 속도가 조금 올라가요 (꼴찌 +6%, 0이면 끄기)
 const POINTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2];   // 등수별 점수 (11등부터 골인 2점, 못 들어오면 1점)
 /* ==========================================================
@@ -234,6 +236,7 @@ const Snd = {
   fin() { this.notes([523, 659, 784, 1047, 0, 784, 1047], 'pulse', .09, .12); this.notes([262, 330, 392, 523, 0, 392, 523], 'triangle', .08, .12); },
   ding() { this.tone(1319, .5, 'triangle', .1); this.tone(1976, .4, 'sine', .05, 0, .05); },
   cheer() { for (let i = 0; i < 6; i++) this.noise(1.4, 'bandpass', 1200 + i * 250, 900 + i * 200, .12, i * .05, 1.2); this.fin(); },
+  crash(h = 10) { const v = clamp(h / 25, .25, 1); this.noise(.4, 'lowpass', 2500, 150, .5 * v); this.tone(170, .25, 'square', .1 * v, .35); this.tone(900 + Math.random() * 300, .18, 'triangle', .06 * v, .6, .02); this.tone(70, .3, 'sine', .3 * v, .5); },
   spark(lv) { this.tone(lv > 1 ? 1760 : 1320, .08, 'triangle', .06); },
 };
 /* 내 카트 엔진 소리 + 드리프트 소리 (계속 나는 소리) */
@@ -799,7 +802,7 @@ function kartGeo(ch, col) {
   add(T(Sph(.5, 12, 10), 0, 1.02, -.12, 0, 0, 0, 1, 1.05, .9), bc);
   const g = MG(parts); KG[key] = g; return g;
 }
-let shadowTex = null;
+let shadowTex = null, dizzyTex = null;
 function nameTag(name, col) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
   x.font = '36px Jua, sans-serif'; const w = Math.min(240, x.measureText(name).width + 46);
@@ -819,16 +822,20 @@ function makeKartObj(sc, info, isMe) {
   const spk = new THREE.MeshBasicMaterial({ color: '#4fc3ff' }), sparks = [];
   for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.OctahedronGeometry(.3, 0), spk); p.position.set(s * 1, .3, -1.2); p.visible = false; body.add(p); sparks.push(p); }
   const shield = new THREE.Mesh(Sph(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: .28, depthWrite: false })); shield.position.y = 1.1; shield.visible = false; g.add(shield);
+  if (!dizzyTex) dizzyTex = canvasTex(128, 128, x => { x.font = '96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('💫', 64, 70); });
+  const dizzy = new THREE.Sprite(new THREE.SpriteMaterial({ map: dizzyTex, transparent: true, depthWrite: false })); dizzy.scale.set(1.8, 1.8, 1); dizzy.position.y = 2.75; dizzy.visible = false; g.add(dizzy);
   let tag = null; if (!isMe) { tag = nameTag(info.name, info.col); g.add(tag); }
   sc.add(g);
-  return { g, body, flames, sparks, spk, shield, tag, spinA: 0 };
+  return { g, body, flames, sparks, spk, shield, tag, dizzy, spinA: 0 };
 }
 function poseKart(o, x, y, z, yaw, slope, st, dt) {
   // st: {spin, boost, shield, small, drift, dDir, charge}
   o.g.position.set(x, y, z);
   if (st.spin) o.spinA += dt * 13; else if (o.spinA) { const tg = Math.ceil(o.spinA / TAU) * TAU; o.spinA += Math.min(tg - o.spinA, dt * 13); if (tg - o.spinA < .01) o.spinA = 0; }
   o.g.rotation.order = 'YXZ'; o.g.rotation.y = yaw + o.spinA + (st.drift ? st.dDir * -.38 : 0); o.g.rotation.x = -Math.atan(slope || 0);
-  o.body.rotation.z = st.drift ? st.dDir * .06 : 0;
+  o.body.rotation.z = st.stun ? Math.sin(performance.now() / 45) * .2 : st.drift ? st.dDir * .06 : 0;
+  o.body.position.y = st.stun ? Math.abs(Math.sin(performance.now() / 70)) * .35 : 0;
+  if (o.dizzy) { o.dizzy.visible = !!st.stun; if (st.stun) o.dizzy.material.rotation = performance.now() / 300; }
   const sc = st.small ? .6 : 1; o.g.scale.setScalar(sc);
   const fl = st.boost; o.flames.forEach(f => { f.visible = !!fl; if (fl) f.scale.setScalar(.8 + Math.random() * .5); });
   const ch = st.drift ? st.charge : 0; o.sparks.forEach(p => { p.visible = ch > .7 && Math.random() > .3; p.rotation.y += .5; });
@@ -846,7 +853,7 @@ function gridSlot(tr, slot) {
 }
 function newKart(tr, slot) {
   const g = gridSlot(tr, slot);
-  const k = { x: g.x, z: g.z, y: g.y, yaw: g.yaw, vx: 0, vz: 0, v: 0, steer: 0, idx: g.idx, prog: 0, d: 0, slope: 0, drift: 0, dDir: 0, charge: 0, boost: 0, spin: 0, shield: 0, small: 0, item: null, itemSpin: 0, triple: 0, wall: 0, wrong: 0, fin: null, skill: 1, padT: 0 };
+  const k = { x: g.x, z: g.z, y: g.y, yaw: g.yaw, vx: 0, vz: 0, v: 0, steer: 0, idx: g.idx, prog: 0, d: 0, slope: 0, drift: 0, dDir: 0, charge: 0, boost: 0, spin: 0, shield: 0, small: 0, item: null, itemSpin: 0, triple: 0, wall: 0, wrong: 0, fin: null, skill: 1, padT: 0, stun: 0, yawV: 0, bumpCd: 0, obsCd: 0 };
   k.prog = g.idx - tr.N; locate(k, tr); return k;
 }
 function stepKart(k, inp, dt, tr, m) {
@@ -857,18 +864,20 @@ function stepKart(k, inp, dt, tr, m) {
   if (inp.brake) target *= .3;
   if (k.boost > 0) target = Math.max(target, MAX_V * BOOST_V);
   if (k.spin > 0) target = 0;
+  if (k.stun > 0) target *= .5;
   const acc = k.v < target ? (k.boost > 0 ? 4 : 1.05) : (k.spin > 0 ? 2.6 : 1.8);
   k.v += (target - k.v) * Math.min(1, acc * dt);
-  const want = k.spin > 0 ? 0 : inp.steer;
+  const want = k.spin > 0 ? 0 : inp.steer * (k.stun > 0 ? .25 : 1);
   k.steer += (want - k.steer) * Math.min(1, 9 * dt);
-  if (inp.drift && !k.drift && Math.abs(inp.steer) > .3 && k.v > 12 && k.spin <= 0) { k.drift = 1; k.dDir = Math.sign(inp.steer); k.charge = 0; }
+  if (inp.drift && !k.drift && Math.abs(inp.steer) > .3 && k.v > 12 && k.spin <= 0 && !(k.stun > 0)) { k.drift = 1; k.dDir = Math.sign(inp.steer); k.charge = 0; }
   if (k.drift && (!inp.drift || k.v < 8 || k.spin > 0)) { if (k.charge > .7 && k.spin <= 0) { k.boost = Math.max(k.boost, k.charge > 1.6 ? 1.1 : .6); k.mt = 1; } k.drift = 0; k.charge = 0; }
   let rate;
   if (k.drift) { rate = k.dDir * (.72 + .55 * k.steer * k.dDir) * 2.05; k.charge += dt * (.55 + .6 * Math.abs(k.steer)); }
   else rate = k.steer * 1.85;
   const sf = Math.min(1, k.v / 9);
   k.yaw -= rate * sf * dt;
-  const grip = Math.min(1, (k.drift ? m.grip * .42 : m.grip) * (off ? .85 : 1) * dt);
+  if (k.yawV) { k.yaw += k.yawV * dt; k.yawV *= Math.exp(-2.6 * dt); if (Math.abs(k.yawV) < .05) k.yawV = 0; }
+  const grip = Math.min(1, (k.drift ? m.grip * .42 : m.grip) * (off ? .85 : 1) * (k.stun > 0 ? .16 : 1) * dt);   // 튕긴 뒤에는 미끄러져요
   k.vx += (Math.sin(k.yaw) * k.v - k.vx) * grip; k.vz += (Math.cos(k.yaw) * k.v - k.vz) * grip;
   k.x += k.vx * dt; k.z += k.vz * dt;
   locate(k, tr);
@@ -881,7 +890,7 @@ function stepKart(k, inp, dt, tr, m) {
     k.yaw += angDiff(k.yaw, fw) * Math.min(1, 2.2 * dt);
     if (k.wall <= 0) { k.v *= .78; k.wall = .35; k.bumped = 1; }
   }
-  k.wall -= dt; k.boost -= dt; k.spin -= dt; k.shield -= dt; k.small -= dt;
+  k.wall -= dt; k.boost -= dt; k.spin -= dt; k.shield -= dt; k.small -= dt; k.stun -= dt; k.bumpCd -= dt; k.obsCd -= dt;
   const s = tr.S[k.idx], along = k.vx * s.tx + k.vz * s.tz;
   k.wrong = along < -3 ? k.wrong + dt : 0;
   for (const p of tr.pads) { let di = k.idx - p.idx; if (di > tr.N / 2) di -= tr.N; if (di < -tr.N / 2) di += tr.N; if (di >= -3 && di <= 3 && Math.abs(k.d - p.d) < 2.1) { if (k.padT <= 0) { k.boost = Math.max(k.boost, 1.1); k.padHit = 1; } k.padT = .5; } }
@@ -1009,6 +1018,14 @@ class RaceView {
     if (f.t === 'ban') { if (!this.dead.has(f.id)) this.addBanana(f.id, f.x, f.y, f.z); }
     else if (f.t === 'rm') { if (this.mode === 'spect' && !replay) Snd.slip(); this.dead.add(f.id); const b = this.bananas.get(f.id); if (b) { this.sc.remove(b); b.geometry.dispose(); this.bananas.delete(f.id); } }
     else if (!fresh) return;
+    else if (f.t === 'bump') {
+      if (serverNow() - (f.at || 0) > 900) return;
+      if (this.mode === 'spect') { Snd.crash(f.s); return; }
+      const k = this.k; if (f.to !== me || !k || k.fin != null || k.bumpCd > 0) return;
+      k.bumpCd = .6; const J = (1 + BOUNCE) * f.s * .5 + 2.5; k.vx += f.nx * J; k.vz += f.nz * J;
+      if (k.shield > 0) { k.shield = 0; this.msg('🛡️ 방패 덕분에 버텼어요!'); Snd.block(); return; }
+      this.stunK(k, true, f.s * .85, `💥 쾅! ${nm(f.from)}와(과) 부딪혔어요`);
+    }
     else if (f.t === 'bal') {
       const m = new THREE.Mesh(Sph(.55, 10, 8), new THREE.MeshLambertMaterial({ color: '#3fa9ff', emissive: '#103a6a' })); m.position.set(f.x, f.y, f.z); this.sc.add(m);
       this.balls.push({ m, from: new THREE.Vector3(f.x, f.y, f.z), to: f.to, t: 0 });
@@ -1075,7 +1092,7 @@ class RaceView {
 
   /* ---------- 매 프레임 ---------- */
   stepLocal(k, inp, dt, pid, isMe, now) {
-    const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) stepKart(k, inp, dt / n, this.tr, this.m);
+    const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) { stepKart(k, inp, dt / n, this.tr, this.m); this.collide(k, pid, isMe); }
     if (isMe) { if (k.bumped) { k.bumped = 0; Snd.bump(); } if (k.padHit) { k.padHit = 0; Snd.boost(); } if (k.mt) { k.mt = 0; Snd.mt(); } }
     k.bumped = k.padHit = k.mt = 0;
     if (this.items && k.fin == null) {
@@ -1086,21 +1103,44 @@ class RaceView {
       }
       if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; if (isMe) Snd.ready(); } }
     }
-    // 장애물에 부딪히기
-    if (k.fin == null && this.tR > 0) {
-      k.obsCd = (k.obsCd || 0) - dt;
-      const near = o => { let di = Math.abs(k.idx - o.idx); if (di > this.tr.N / 2) di = this.tr.N - di; return di < 6; };
-      const bump = (x, z, r, txt) => {
-        const dx = k.x - x, dz = k.z - z, d2 = dx * dx + dz * dz; if (d2 > r * r) return;
-        const d = Math.sqrt(d2) || .01; k.x = x + dx / d * r; k.z = z + dz / d * r;
-        if (k.obsCd > 0) return; k.obsCd = 1.2; k.v *= .45; k.vx *= .45; k.vz *= .45;
-        if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
-        k.spin = Math.max(k.spin, .8); k.drift = 0; k.charge = 0; if (isMe) { this.msg(txt, 1200); Snd.bump(); Snd.slip(); try { navigator.vibrate && navigator.vibrate(120); } catch { } }
-      };
-      for (const o of this.tr.obs) if (near(o)) bump(o.x, o.z, 1.9, '💥 쿵! 장애물에 부딪혔어요');
-      this.W.movPos(this.tR || 0).forEach(p => near(p) && bump(p.x, p.z, 2.6, '💥 데굴데굴! 피하지 못했어요'));
-    }
     for (const [id, b] of this.bananas) { const dx = k.x - b.position.x, dz = k.z - b.position.z; if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(k.y - b.position.y) < 2) { this.dead.add(id); this.sc.remove(b); this.bananas.delete(id); this.emit({ t: 'rm', id }); this.hitK(k, isMe, '🍌 바나나를 밟았어요!'); } }
+  }
+  /* ---------- 부딪히기: 장애물 · 다른 카트 → 튕겨 나가고 잠깐 비틀거려요 ---------- */
+  collide(k, pid, isMe) {
+    if (k.fin != null || !(this.tR > 0)) return;
+    const N = this.tr.N, near = idx => { let di = Math.abs(k.idx - idx); if (di > N / 2) di = N - di; return di < 7; };
+    for (const o of this.tr.obs) if (near(o.idx)) this.hitSolid(k, isMe, o.x, o.z, 0, 0, 1.9, '💥 쾅! 장애물에 튕겼어요');
+    for (const p of this.movNow || []) if (near(p.idx)) this.hitSolid(k, isMe, p.x, p.z, p.vx, p.vz, 2.6, '💥 데굴데굴! 튕겨 나갔어요');
+    for (const o of this.others || []) if (o.pid !== pid) this.hitKart(k, pid, isMe, o);
+  }
+  hitSolid(k, isMe, x, z, ovx, ovz, r, txt) {
+    const dx = k.x - x, dz = k.z - z, d2 = dx * dx + dz * dz; if (d2 > r * r) return;
+    const d = Math.sqrt(d2) || .01, nx = dx / d, nz = dz / d; k.x = x + nx * r; k.z = z + nz * r;
+    const vn = (k.vx - ovx) * nx + (k.vz - ovz) * nz;
+    if (vn < 0) { k.vx -= (1 + BOUNCE) * vn * nx; k.vz -= (1 + BOUNCE) * vn * nz; }
+    const hard = Math.max(0, -vn) + Math.hypot(ovx, ovz) * .5;
+    if (k.obsCd > 0 || hard < 3) return; k.obsCd = .8;
+    if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
+    this.stunK(k, isMe, hard, txt);
+  }
+  hitKart(k, pid, isMe, o) {
+    const R = 2.4, dx = k.x - o.x, dz = k.z - o.z, d2 = dx * dx + dz * dz; if (d2 > R * R || d2 < 1e-6) return;
+    const d = Math.sqrt(d2), nx = dx / d, nz = dz / d, ov = R - d;
+    k.x += nx * ov * (o.local ? .55 : 1); k.z += nz * ov * (o.local ? .55 : 1);
+    const vn = (k.vx - o.vx) * nx + (k.vz - o.vz) * nz;
+    const ok = o.local && o.k;   // 이 기기 안의 카트(로봇)라면 상대도 같이 튕겨요
+    if (vn < 0) { const J = -(1 + BOUNCE) * vn * .5 + 2.5; k.vx += nx * J; k.vz += nz * J; if (ok && o.k.bumpCd <= 0) { o.k.vx -= nx * J; o.k.vz -= nz * J; } } else { k.vx += nx * 1.5; k.vz += nz * 1.5; }
+    const hard = Math.max(0, -vn);
+    if (hard < 4 || k.bumpCd > 0) return; k.bumpCd = .6;
+    if (ok && o.k.bumpCd <= 0 && o.k.fin == null) { o.k.bumpCd = .6; if (o.k.shield > 0) o.k.shield = 0; else this.stunK(o.k, o.pid === me, hard * .85, `💥 쾅! ${esc(this.pinfo(pid).name)}와(과) 부딪혔어요`); }
+    if (o.remote && isMe) this.emit({ t: 'bump', from: me, to: o.pid, nx: +(-nx).toFixed(3), nz: +(-nz).toFixed(3), s: +hard.toFixed(1) });
+    if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패 덕분에 버텼어요!'); Snd.block(); } return; }
+    this.stunK(k, isMe, hard * .85, `💥 쾅! ${esc(this.pinfo(o.pid).name)}와(과) 부딪혔어요`);
+  }
+  stunK(k, isMe, hard, txt) {
+    k.stun = clamp(.5 + hard * .025, .6, 1.4) * STUN; k.v *= clamp(1 - hard / 45, .3, .85);
+    k.yawV = (Math.random() < .5 ? -1 : 1) * clamp(hard * .2, 2.5, 8); k.drift = 0; k.charge = 0;
+    if (isMe) { this.msg(txt, 1400); Snd.crash(hard); this.shake = Math.min(1.2, hard / 20); try { navigator.vibrate && navigator.vibrate(150); } catch { } }
   }
   loop() {
     if (!this.running) return; requestAnimationFrame(() => this.loop());
@@ -1115,8 +1155,14 @@ class RaceView {
       r.forEach((e, i) => { const kk = e.pid === me ? this.k : (this.bots.find(b => b.pid === e.pid) || {}).k; if (kk) kk.cu = n > 1 && kk.fin == null ? 1 + CATCHUP * i / (n - 1) : 1; });
     }
     if (tR >= 0 && !this.musicOn) { this.musicOn = true; Music.set(this.m.bgm); if (this.fastOn) Music.setFast(true); }
+    // 부딪힐 상대들 (이번 프레임 위치·속도)
+    const k = this.k, others = [];
+    if (k) others.push({ pid: me, x: k.x, z: k.z, vx: k.vx, vz: k.vz, local: 1, k });
+    for (const b of this.bots) others.push({ pid: b.pid, x: b.k.x, z: b.k.z, vx: b.k.vx, vz: b.k.vz, local: 1, k: b.k });
+    for (const pid in this.remote) { if (pid === me) continue; const r = this.remote[pid]; if (now - r.t > 3000) continue; others.push({ pid, x: r.dx, z: r.dz, vx: Math.sin(r.dyaw) * r.v, vz: Math.cos(r.dyaw) * r.v, remote: 1 }); }
+    this.others = others;
+    { const a = this.W.movPos(tR), b = this.W.movPos(tR + .05); this.movNow = a.map((p, i) => ({ ...p, vx: (b[i].x - p.x) / .05, vz: (b[i].z - p.z) / .05 })); }
     // 나
-    const k = this.k;
     if (k) {
       if (tR < 0) { k.v = k.vx = k.vz = 0; }
       else {
@@ -1150,20 +1196,15 @@ class RaceView {
       r.dx += (px - r.dx) * f; r.dz += (pz - r.dz) * f; r.dy += (r.y - r.dy) * f; r.dyaw += angDiff(r.dyaw, r.yaw) * f;
       let o = this.objs[pid]; if (!o) o = this.objs[pid] = makeKartObj(this.sc, this.pinfo(pid), false);
       if (o.tag) o.tag.visible = (this.cam.position.x - r.dx) ** 2 + (this.cam.position.z - r.dz) ** 2 > 40;
-      poseKart(o, r.dx, r.dy, r.dz, r.dyaw, 0, { spin: r.fl & 1, shield: r.fl & 2, boost: r.fl & 4, small: r.fl & 8, drift: r.fl & 32, dDir: r.dDir, charge: 0 }, dt);
+      poseKart(o, r.dx, r.dy, r.dz, r.dyaw, 0, { spin: r.fl & 1, shield: r.fl & 2, boost: r.fl & 4, small: r.fl & 8, drift: r.fl & 32, stun: r.fl & 64, dDir: r.dDir, charge: 0 }, dt);
       if (this.overview) o.g.scale.multiplyScalar(4);
     }
-    // 부딪히기 (내 카트와 로봇만 밀려나요)
-    const others = [];
-    if (k) others.push([me, k.x, k.z]); for (const b of this.bots) others.push([b.pid, b.k.x, b.k.z]); for (const pid in this.remote) if (pid !== me) others.push([pid, this.remote[pid].dx, this.remote[pid].dz]);
-    const bumpK = (kk, pid) => { for (const [p, x, z] of others) { if (p === pid) continue; const dx = kk.x - x, dz = kk.z - z, d2 = dx * dx + dz * dz; if (d2 < 3.6 && d2 > 1e-4) { const d = Math.sqrt(d2), push = (1.9 - d) * .55; kk.x += dx / d * push; kk.z += dz / d * push; kk.v *= .985; } } };
-    if (k && tR >= 0) bumpK(k, me); for (const b of this.bots) if (tR >= 0) bumpK(b.k, b.pid);
     if (k) {
       Engine.update(Math.hypot(k.vx, k.vz), k.drift, k.charge, k.boost > 0, Snd.on && tR >= 0);
       const lv = c => c > 1.6 ? 2 : c > .7 ? 1 : 0; if (k.drift && lv(k.charge) > lv(this.lastCharge)) Snd.spark(lv(k.charge)); this.lastCharge = k.drift ? k.charge : 0;
     }
-    if (k) poseKart(this.meObj, k.x, k.y, k.z, k.yaw, k.slope, { spin: k.spin > 0, shield: k.shield > 0, boost: k.boost > 0, small: k.small > 0, drift: k.drift, dDir: k.dDir, charge: k.charge }, dt);
-    for (const b of this.bots) poseKart(this.objs[b.pid], b.k.x, b.k.y, b.k.z, b.k.yaw, b.k.slope, { spin: b.k.spin > 0, shield: b.k.shield > 0, boost: b.k.boost > 0, small: b.k.small > 0, drift: 0 }, dt);
+    if (k) poseKart(this.meObj, k.x, k.y, k.z, k.yaw, k.slope, { spin: k.spin > 0, shield: k.shield > 0, boost: k.boost > 0, small: k.small > 0, drift: k.drift, stun: k.stun > 0, dDir: k.dDir, charge: k.charge }, dt);
+    for (const b of this.bots) poseKart(this.objs[b.pid], b.k.x, b.k.y, b.k.z, b.k.yaw, b.k.slope, { spin: b.k.spin > 0, shield: b.k.shield > 0, boost: b.k.boost > 0, small: b.k.small > 0, drift: 0, stun: b.k.stun > 0 }, dt);
     // 물풍선
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const B = this.balls[i]; B.t += dt / .65; const p = this.posOf(B.to);
@@ -1188,7 +1229,7 @@ class RaceView {
       else if (a < 1 / 56 && this.pr < maxPR()) { if (++this.good >= 3) { this.pr = Math.min(maxPR(), this.pr + .05); this.good = 0; this.resize(); } } else this.good = 0; }
   }
   sendPos() {
-    const k = this.k, fl = (k.spin > 0 ? 1 : 0) | (k.shield > 0 ? 2 : 0) | (k.boost > 0 ? 4 : 0) | (k.small > 0 ? 8 : 0) | (k.fin != null ? 16 : 0) | (k.drift ? 32 : 0);
+    const k = this.k, fl = (k.spin > 0 ? 1 : 0) | (k.shield > 0 ? 2 : 0) | (k.boost > 0 ? 4 : 0) | (k.small > 0 ? 8 : 0) | (k.fin != null ? 16 : 0) | (k.drift ? 32 : 0) | (k.stun > 0 ? 64 : 0);
     Net.pos(code, me, [this.rid, k.x.toFixed(1), k.y.toFixed(1), k.z.toFixed(1), k.yaw.toFixed(2), k.v.toFixed(1), Math.round(k.prog), fl, k.dDir || 0].join('|'));
   }
   sendFin() { if (this.mode !== 'net' || !this.k || this.k.fin == null) return; this.lastFin = performance.now(); Net.send(code, { t: 'fin', pid: me, rid: this.rid, time: this.k.fin }); }
@@ -1216,6 +1257,7 @@ class RaceView {
       const des = new THREE.Vector3(x - fx * back, y + up, z - fz * back);
       c.position.lerp(des, Math.min(1, dt * (this.k ? 10 : 6))); c.lookAt(x + fx * 5, y + 1.2, z + fz * 5);
     }
+    if (this.shake > 0) { c.position.x += (Math.random() - .5) * this.shake; c.position.y += (Math.random() - .5) * this.shake * .6; this.shake = Math.max(0, this.shake - dt * 2.5); }
     const fov = 66 + (boost ? 10 : 0) + v / MAX_V * 4; c.fov += (fov - c.fov) * Math.min(1, dt * 4); c.updateProjectionMatrix();
   }
   drawMini() {

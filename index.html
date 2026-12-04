@@ -114,6 +114,9 @@ input{font-family:'Jua';font-size:22px;border:3px solid var(--ink);border-radius
 .rrow .nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:'Gowun Dodum';font-weight:700}
 .rrow .lp{font-size:14px;text-align:right;opacity:.9}
 .bigmini{position:absolute;left:12px;bottom:12px;width:270px;height:270px;background:#0007;border:3px solid #fff8;border-radius:18px}
+#game.no3d{background:radial-gradient(circle at 40% 40%,#2b3a67,#0d1224)}
+.no3d .bigmini{--s:min(calc(100vw - 360px),calc(100vh - 130px));top:84px;bottom:auto;width:var(--s);height:var(--s);left:calc((100vw - 330px - var(--s)) / 2)}
+.no3dmsg{position:absolute;left:12px;bottom:10px;right:330px;font-size:15px;font-family:'Gowun Dodum';color:#ffe9a8}
 .rot{display:none}
 @media (orientation:portrait) and (max-width:900px){.rot{display:block}}
 @media (max-width:1100px){.lobby{grid-template-columns:1fr}.maps{grid-template-columns:repeat(2,1fr)}}
@@ -937,7 +940,7 @@ class RaceView {
   constructor(o) {
     this.mode = o.mode; this.rid = o.rid; this.laps = o.laps; this.items = o.items; this.startAt = o.startAt; this.mi = o.map;
     this.tr = trackData(o.map); this.m = MAPS[o.map];
-    this.R = getRenderer();
+    try { this.R = getRenderer(); } catch (e) { if (this.mode !== 'spect') throw e; this.R = null; this.no3d = true; console.warn('3D 없이 지도 화면으로 중계해요', e); }   // 선생님 화면은 3D가 안 되면 지도로라도 보여 줘요
     this.W = buildWorld(o.map, quality()); this.sc = this.W.sc;
     if (!this.items) this.W.boxMesh.visible = false;
     this.cam = new THREE.PerspectiveCamera(68, 1, .5, 2600);
@@ -973,7 +976,7 @@ class RaceView {
     this.W.dispose(); $('#hud').innerHTML = ''; $('#game').classList.remove('on');
     if (rv === this) rv = null;
   }
-  resize() { this.R.setPixelRatio(this.pr); this.R.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.cam.updateProjectionMatrix(); }
+  resize() { if (!this.R) return; this.R.setPixelRatio(this.pr); this.R.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.cam.updateProjectionMatrix(); }
   pinfo(pid) { if (pid === me && this.meInfo) return this.meInfo; const b = this.bots.find(b => b.pid === pid); if (b) return b.info; return (G && G.players[pid]) || { name: '?', ch: 0, col: 8 }; }
 
   /* ---------- 화면 위 글자·버튼 ---------- */
@@ -981,8 +984,8 @@ class RaceView {
     const h = $('#hud');
     if (this.mode === 'spect') {
       h.innerHTML = `<div class="hbar"><div class="tag">${this.m.e} ${esc(this.m.n)} · ${this.laps}바퀴</div><div class="tag" id="hT">0:00</div><div class="tag" id="hInfo"></div>
-        <button class="sm" onclick="rvCam()">🎥 <span id="hCam">전체 보기</span></button><button class="sm" id="hBgm" onclick="toggleBgm()">${Music.on ? '🎵 음악 켬' : '🔇 음악 끔'}</button><button class="sm" id="hOpen" onclick="hostToggleOpen()"></button><button class="sm pri" onclick="hostFinish()">🏁 레이스 끝내기</button></div>
-        <div class="panel" id="hP"></div><canvas class="bigmini" id="mini" width="540" height="540"></canvas>
+        <button class="sm" onclick="rvCam()" ${this.no3d ? 'hidden' : ''}>🎥 <span id="hCam">전체 보기</span></button><button class="sm" id="hBgm" onclick="toggleBgm()">${Music.on ? '🎵 음악 켬' : '🔇 음악 끔'}</button><button class="sm" id="hOpen" onclick="hostToggleOpen()"></button><button class="sm pri" onclick="hostFinish()">🏁 레이스 끝내기</button></div>
+        <div class="panel" id="hP"></div><canvas class="bigmini" id="mini" width="${this.no3d ? 1100 : 540}" height="${this.no3d ? 1100 : 540}"></canvas>${this.no3d ? '<div class="no3dmsg">이 컴퓨터에서 3D 화면이 켜지지 않아 지도로 보여 드려요 · 크롬 설정 → 시스템 → 「그래픽 가속 사용」을 켜고 크롬을 다시 열면 3D로 볼 수 있어요</div>' : ''}
         <div class="cd" id="hC"></div><div class="msg tsh" id="hM"></div>`;
     } else {
       h.innerHTML = `<div class="hrank tsh"><b id="hR">-</b><span id="hN"></span><div class="hlap" id="hL"></div><div class="htime" id="hT"></div><div class="htime" id="hX"></div></div>
@@ -995,7 +998,7 @@ class RaceView {
         <div class="lockov" id="hLock"></div>`;
     }
     this.mini = $('#mini'); this.miniBg = null;
-    $('#game').oncontextmenu = e => e.preventDefault();
+    $('#game').oncontextmenu = e => e.preventDefault(); $('#game').classList.toggle('no3d', !!this.no3d);
   }
   bindInput() {
     if (this.mode === 'spect') return;
@@ -1231,7 +1234,7 @@ class RaceView {
     for (const b of this.bananas.values()) b.rotation.y += dt * 1.5;
     this.W.update(dt, now, this.boxHide, this.cam, tR);
     this.updCam(dt, tR);
-    this.R.render(this.sc, this.cam);
+    if (this.R) this.R.render(this.sc, this.cam); else this.drawMini();
     if (now - this.lastHud > 110) { this.lastHud = now; this.hud(tR); }
     if (this.mode === 'net' && k && now - this.lastSend > (tR < 0 ? 1000 : SEND_MS)) { this.lastSend = now; this.sendPos(); }
     if (this.mode === 'net' && k && now - this.lastSave > 1000) { this.lastSave = now; LS.set('kt:st', JSON.stringify({ rid: this.rid, x: k.x, z: k.z, yaw: k.yaw, idx: k.idx, prog: k.prog, fin: k.fin, item: k.item })); }
@@ -1247,6 +1250,7 @@ class RaceView {
   sendFin() { if (this.mode !== 'net' || !this.k || this.k.fin == null) return; this.lastFin = performance.now(); Net.send(code, { t: 'fin', pid: me, rid: this.rid, time: this.k.fin }); }
   updCam(dt, tR) {
     const c = this.cam;
+    if (!this.R) return;
     if (this.mode === 'spect') { const far = this.overview ? 3000 : (this.m.space ? 1100 : 820); if (this.sc.fog.far !== far) { this.sc.fog.far = far; this.sc.fog.near = this.overview ? 1500 : (this.m.space ? 260 : 180); } }
     if (this.mode === 'spect' && this.overview) {
       const bb = this.tr.bb, s = Math.max(bb.x1 - bb.x0, bb.z1 - bb.z0);
@@ -1285,6 +1289,7 @@ class RaceView {
     x.clearRect(0, 0, W, W); x.drawImage(this.miniBg, 0, 0);
     const dot = (px, pz, col, r, ring) => { const [a, b] = P(px, pz); x.beginPath(); x.arc(a, b, r, 0, TAU); x.fillStyle = col; x.fill(); x.lineWidth = ring ? W * .012 : W * .006; x.strokeStyle = ring ? '#fff' : '#1d2433'; x.stroke(); };
     for (const pid in this.remote) { if (pid === me && this.k) continue; const r = this.remote[pid]; dot(r.dx, r.dz, COLORS[this.pinfo(pid).col] || '#fff', W * (pid === this.camPid ? .036 : .022), pid === this.camPid); }
+    if (this.no3d) { x.font = `${Math.round(W * .024)}px Jua, sans-serif`; x.textBaseline = 'middle'; x.lineWidth = W * .006; x.strokeStyle = '#1d2433'; for (const pid in this.remote) { const r = this.remote[pid], p = this.pinfo(pid), [a, b] = P(r.dx, r.dz), t = `${CHARS[p.ch]?.e || ''}${p.name}${r.fl & 64 ? '💫' : ''}`; x.strokeText(t, a + W * .028, b); x.fillStyle = '#fff'; x.fillText(t, a + W * .028, b); } }
     for (const b of this.bots) dot(b.k.x, b.k.z, COLORS[b.info.col], W * .022);
     if (this.k) dot(this.k.x, this.k.z, COLORS[this.meInfo.col], W * .04, true);
   }

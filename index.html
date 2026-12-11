@@ -40,12 +40,14 @@ input{font-family:'Jua';font-size:22px;border:3px solid var(--ink);border-radius
 .lobby .card{padding:16px}
 .code{font-family:'Jua';font-size:64px;text-align:center;letter-spacing:6px;line-height:1;margin:6px 0}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-family:'Jua';font-size:18px}
-.maps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.mapc{border:3px solid var(--ink);border-radius:16px;padding:8px 6px 6px;background:#fff;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);position:relative}
-.mapc.on{outline:5px solid var(--pri);outline-offset:1px}
-.mapc svg{width:100%;height:74px;display:block}
-.mapc b{font-family:'Jua';font-weight:400;font-size:19px;display:block}
-.mapc small{font-size:12px;opacity:.75}
+.maps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mapc{border:3px solid var(--ink);border-radius:16px;padding:7px 5px 5px;background:#fff;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);position:relative;transition:transform .12s}
+.mapc:hover{transform:translateY(-2px)}
+.mapc.on{outline:5px solid var(--pri);outline-offset:1px;background:#fff8e6}
+.mapc.rnd{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px;background:linear-gradient(90deg,#fff3c4,#ffe4f2,#dff7ff)}
+.mapc svg{width:100%;height:66px;display:block}
+.mapc b{font-family:'Jua';font-weight:400;font-size:17px;display:block;margin-top:2px}
+.mapc small{font-size:11px;opacity:.75;display:block;line-height:1.25}
 .seg{display:inline-flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;box-shadow:none;padding:6px 12px;font-size:17px;border-right:2px solid var(--ink)}
 .seg button:last-child{border-right:0}.seg button.on{background:var(--y)}
@@ -57,14 +59,23 @@ input{font-family:'Jua';font-size:22px;border:3px solid var(--ink);border-radius
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs button.on{background:var(--y)}
 .stbl{width:100%;border-collapse:collapse;font-size:16px}.stbl td{padding:4px 6px;border-bottom:1px dashed #0002}.stbl td:first-child{font-family:'Jua';width:34px}
 /* 학생 */
-.chars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
-.chars button{font-size:30px;padding:6px 0;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
-.chars button small{display:block;font-size:12px}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
+.chars button{font-size:13px;padding:6px 4px 4px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s}
+.chars button:hover{transform:translateY(-2px)}
+.chars button svg{width:48px;height:48px;display:block}
+.chars button small{display:block;font-size:13px;line-height:1.1}
 .chars button.on,.cols button.on{background:var(--y);outline:4px solid var(--pri)}
 .cols{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.cols button{width:42px;height:42px;border-radius:50%;padding:0;box-shadow:0 3px 0 var(--ink)}
-.avatar{font-size:96px;line-height:1;text-align:center}
-.kartbar{width:140px;height:20px;border-radius:10px;border:3px solid var(--ink);margin:6px auto}
+.cols button{width:40px;height:40px;border-radius:50%;padding:0;box-shadow:0 3px 0 var(--ink)}
+.avatar{display:flex;justify-content:center;align-items:center;min-height:126px;margin:0 auto 2px}
+.avatar svg{width:168px;height:132px;display:block;animation:kbob 1.6s ease-in-out infinite}
+@keyframes kbob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.pchip .em{width:28px;height:28px;flex:none;display:inline-flex;align-items:center;justify-content:center}.pchip .em svg{width:28px;height:28px;display:block}
+.res .cem{display:inline-flex;align-items:center;justify-content:center}.res .cem svg{width:30px;height:30px;display:block}
+.podium .e{display:flex;justify-content:center;margin-bottom:2px}.podium .e svg{width:68px;height:68px;display:block}
+.iguide{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;text-align:left;margin:10px 0}
+.igc{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 9px}
+.igc .ie{font-size:32px;line-height:1;flex:none}.igc b{font-family:'Jua';font-size:17px;display:block}.igc small{font-size:13px;opacity:.8;line-height:1.25;display:block}
 .res{display:grid;gap:5px;margin:12px 0;text-align:left}
 .res div{display:grid;grid-template-columns:44px 34px 1fr 90px 50px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:17px}
 .res div.me{background:#fff1a8;outline:3px solid var(--pri)}
@@ -78,6 +89,7 @@ input{font-family:'Jua';font-size:22px;border:3px solid var(--ink);border-radius
 #game.on{display:block}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;inset:0;pointer-events:none;font-family:'Jua';color:#fff}
+.pe{pointer-events:auto;z-index:4}
 .tsh{text-shadow:0 3px 0 #000a,0 0 10px #0007}
 .hrank{position:absolute;left:16px;top:8px;line-height:1.05}
 .hrank b{font-size:68px;font-weight:400}.hrank span{font-size:28px}
@@ -97,7 +109,15 @@ input{font-family:'Jua';font-size:22px;border:3px solid var(--ink);border-radius
 .cd{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:160px;color:#fff;-webkit-text-stroke:5px var(--ink);text-shadow:0 9px 0 var(--ink);display:none}
 .ink{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 .ink i{position:absolute;border-radius:50%;background:radial-gradient(circle,#111 55%,#1118 70%,transparent 72%)}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .55s}
+.fxov{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.fxov.ice{background:radial-gradient(circle,transparent 48%,rgba(120,220,255,.72) 100%);box-shadow:inset 0 0 60px #70e4ff}
+.fxov.fire{background:radial-gradient(circle,transparent 52%,rgba(255,95,30,.68) 100%);box-shadow:inset 0 0 60px #ff5a1f}
+.fxov.star{background:radial-gradient(circle,transparent 58%,rgba(255,220,80,.52) 100%);box-shadow:inset 0 0 46px #ff77e9}
+.fxov.lock{background:radial-gradient(circle,transparent 58%,rgba(255,35,70,.55) 100%);animation:pulseRed .35s ease-in-out infinite alternate}
+@keyframes pulseRed{from{opacity:.45}to{opacity:.95}}
+.statusPill{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.statusPill span{background:#0d1224cc;border:2px solid #fff9;border-radius:999px;padding:4px 12px;font-size:17px;white-space:nowrap}
 .lockov{position:absolute;inset:0;background:#1d2433f2;display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:5;text-align:center;color:#fff;font-family:'Jua'}
 .lockov.on{display:flex}
 .finov{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;display:none}
@@ -239,7 +259,17 @@ const Snd = {
   fin() { this.notes([523, 659, 784, 1047, 0, 784, 1047], 'pulse', .09, .12); this.notes([262, 330, 392, 523, 0, 392, 523], 'triangle', .08, .12); },
   ding() { this.tone(1319, .5, 'triangle', .1); this.tone(1976, .4, 'sine', .05, 0, .05); },
   cheer() { for (let i = 0; i < 6; i++) this.noise(1.4, 'bandpass', 1200 + i * 250, 900 + i * 200, .12, i * .05, 1.2); this.fin(); },
-  crash(h = 10) { const v = clamp(h / 25, .25, 1); this.noise(.4, 'lowpass', 2500, 150, .5 * v); this.tone(170, .25, 'square', .1 * v, .35); this.tone(900 + Math.random() * 300, .18, 'triangle', .06 * v, .6, .02); this.tone(70, .3, 'sine', .3 * v, .5); },
+  crash(h = 10) { const v = clamp(h / 25, .35, 1); this.noise(.45, 'lowpass', 2600, 140, .55 * v); this.tone(175, .28, 'square', .12 * v, .32); this.tone(920 + Math.random() * 300, .2, 'triangle', .08 * v, .55, .02); this.tone(68, .34, 'sine', .35 * v, .48); },
+  boing() { this.tone(240, .38, 'sine', .18, 2.8); this.tone(420, .28, 'triangle', .12, 1.9, .05); },
+  ice() { this.notes([1760, 2093, 2637], 'sine', .08, .035); this.noise(.35, 'highpass', 3200, 7000, .22); },
+  fire() { this.noise(.55, 'bandpass', 600, 1800, .4, 0, 1.2); this.tone(220, .35, 'sawtooth', .09, .35); },
+  smash() { this.noise(.32, 'lowpass', 3200, 300, .42); this.notes([523, 784, 1047], 'triangle', .09, .04); },
+  star() { this.notes([784, 988, 1175, 1568, 1976], 'triangle', .09, .055); },
+  magnet() { this.tone(320, .45, 'sine', .12, 2.2); this.tone(640, .45, 'triangle', .07, 1.6, .04); },
+  missile() { this.noise(.5, 'bandpass', 900, 3800, .32, 0, 2); this.tone(420, .4, 'sawtooth', .07, 2.4); },
+  boom() { this.noise(.65, 'lowpass', 1800, 90, .6); this.tone(110, .45, 'sine', .32, .25); this.tone(75, .5, 'triangle', .22, .3); },
+  giant() { this.notes([262, 330, 392, 523], 'sawtooth', .08, .07); this.tone(131, .45, 'triangle', .18, 1.5); },
+  ufo() { for (let i = 0; i < 6; i++) this.tone(i % 2 ? 980 : 720, .09, 'sine', .09, 1.15, i * .08); },
   spark(lv) { this.tone(lv > 1 ? 1760 : 1320, .08, 'triangle', .06); },
 };
 /* 내 카트 엔진 소리 + 드리프트 소리 (계속 나는 소리) */
@@ -391,17 +421,88 @@ const CHARS = [
   { k: 'panda', n: '판다', e: '🐼' }, { k: 'cat', n: '고양이', e: '🐱' }, { k: 'dog', n: '강아지', e: '🐶' }, { k: 'lion', n: '사자', e: '🦁' },
   { k: 'tiger', n: '호랑이', e: '🐯' }, { k: 'rabbit', n: '토끼', e: '🐰' }, { k: 'bear', n: '곰', e: '🐻' }, { k: 'penguin', n: '펭귄', e: '🐧' },
   { k: 'fox', n: '여우', e: '🦊' }, { k: 'frog', n: '개구리', e: '🐸' }, { k: 'pig', n: '돼지', e: '🐷' }, { k: 'chick', n: '병아리', e: '🐥' },
+  { k: 'hamster', n: '햄스터', e: '🐹' }, { k: 'koala', n: '코알라', e: '🐨' }, { k: 'unicorn', n: '유니콘', e: '🦄' }, { k: 'dino', n: '아기공룡', e: '🦕' },
 ];
-const COLORS = ['#ff3b5c', '#2f7cff', '#ffb800', '#16c172', '#a259ff', '#ff7a1a', '#00c2d1', '#ff5fb8', '#5b6478', '#f4f4f4'];
+const COLORS = ['#ff4d6d', '#3a86ff', '#ffc300', '#18c97b', '#a855f7', '#ff7b29', '#00c6d7', '#ff69b4', '#5b6478', '#f7f8fc'];
 const ITEMS = {
-  boost: { e: '🚀', n: '부스터' }, triple: { e: '🔥', n: '3단 부스터' }, banana: { e: '🍌', n: '바나나' }, shield: { e: '🛡️', n: '방패' },
-  balloon: { e: '💧', n: '물풍선' }, ink: { e: '☁️', n: '먹구름' }, zap: { e: '⚡', n: '번개' },
+  boost:   { e: '🚀', n: '부스터',      d: '잠깐 동안 엄청 빠르게 달려요!' },
+  triple:  { e: '🔥', n: '3단 부스터',  d: '부스터를 3번 연속으로 쓸 수 있어요!' },
+  star:    { e: '🌟', n: '무지개 별',   d: '무적 상태! 빨라지고 부딪히는 장애물과 친구를 튕겨내요!' },
+  giant:   { e: '👑', n: '거대화',      d: '카트가 거대해져서 장애물도 밟고 지나가요!' },
+  magnet:  { e: '🧲', n: '자석',        d: '앞 친구에게 쫙~ 끌어당겨지며 초고속 질주!' },
+  shield:  { e: '🛡️', n: '방패',        d: '공격이나 장애물 충돌을 1번 막아 줘요!' },
+  banana:  { e: '🍌', n: '바나나',      d: '뒤에 미끄러운 바나나 껍질을 내려놔요!' },
+  bomb:    { e: '💣', n: '물폭탄',      d: '앞으로 폭탄을 던져 넓은 충격파로 펑!' },
+  balloon: { e: '💧', n: '물풍선',      d: '앞 친구에게 물풍선을 날려 빙글빙글!' },
+  missile: { e: '🎯', n: '유도 미사일', d: '앞 친구를 추적해 펑! 공중으로 튕겨 올려요!' },
+  ufo:     { e: '🛸', n: '우주선',      d: '1등 친구 머리 위에 UFO를 띄워 느리게 해요!' },
+  ink:     { e: '☁️', n: '먹구름',      d: '앞 친구들의 화면에 먹구름을 뿌려요!' },
+  zap:     { e: '⚡', n: '번개',        d: '앞 친구들을 모두 번개로 작게 만들어요!' },
 };
 function rollItem(rank, n) {
   const f = n > 1 ? (rank - 1) / (n - 1) : 0;
-  const w = { banana: 34 - 24 * f, shield: 20 - 10 * f, boost: 22 + 6 * f, balloon: rank > 1 ? 14 : 0, ink: rank > 1 ? 4 + 12 * f : 0, zap: f > .55 ? 14 * f : 0, triple: f > .35 ? 16 * f : 0 };
+  const w = {
+    banana:  26 - 20 * f,
+    shield:  20 - 10 * f,
+    boost:   18 + 4 * f,
+    bomb:    11 + 2 * f,
+    balloon: rank > 1 ? 12 : 0,
+    missile: rank > 1 ? 8 + 7 * f : 0,
+    magnet:  rank > 1 ? 6 + 11 * f : 0,
+    ink:     rank > 1 ? 4 + 7 * f : 0,
+    triple:  f > .25 ? 12 * f + 3 : 0,
+    giant:   f > .3  ? 12 * f + 2 : 0,
+    ufo:     rank > 2 ? 6 + 9 * f : 0,
+    star:    f > .42 ? 15 * f : 0,
+    zap:     f > .55 ? 12 * f : 0,
+  };
   let s = 0; for (const k in w) s += w[k]; let r = Math.random() * s;
   for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'boost';
+}
+/* 귀여운 캐릭터 SVG 초상화 & 카트 미리보기 */
+function charSvg(idx) {
+  const c = CHARS[idx] || CHARS[0], k = c.k, ln = 'stroke="#2b2238" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+  const eye = (cx, cy, r = 5.6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#231c30"/><circle cx="${cx - r * .3}" cy="${cy - r * .3}" r="${r * .38}" fill="#fff"/><circle cx="${cx + r * .32}" cy="${cy + r * .32}" r="${r * .18}" fill="#fff"/>`;
+  const cheek = (y = 63, col = '#ff8fab') => `<ellipse cx="26" cy="${y}" rx="7.5" ry="4.5" fill="${col}" opacity=".68"/><ellipse cx="74" cy="${y}" rx="7.5" ry="4.5" fill="${col}" opacity=".68"/>`;
+  const smile = (y = 64) => `<path d="M44 ${y} Q50 ${y + 6} 56 ${y}" fill="none" stroke="#2b2238" stroke-width="2.8" stroke-linecap="round"/>`;
+  const catM = (y = 63) => `<path d="M43 ${y} Q46.5 ${y + 5} 50 ${y + 1} Q53.5 ${y + 5} 57 ${y}" fill="none" stroke="#2b2238" stroke-width="2.6" stroke-linecap="round"/>`;
+  let body = '';
+  switch (k) {
+    case 'panda': body = `<circle cx="24" cy="27" r="13" fill="#2c2838" ${ln}/><circle cx="76" cy="27" r="13" fill="#2c2838" ${ln}/><ellipse cx="50" cy="56" rx="35" ry="31" fill="#fff" ${ln}/><path d="M50 25 Q54 14 63 14 Q57 22 50 25" fill="#4cd964" ${ln}/><ellipse cx="34" cy="54" rx="10" ry="12" transform="rotate(-14 34 54)" fill="#2c2838"/><ellipse cx="66" cy="54" rx="10" ry="12" transform="rotate(14 66 54)" fill="#2c2838"/>${eye(35, 53, 5.2)}${eye(65, 53, 5.2)}${cheek(65)}<ellipse cx="50" cy="60" rx="5.5" ry="3.8" fill="#2c2838"/>${catM(65)}`; break;
+    case 'cat': body = `<path d="M18 44 L22 14 L44 30 Z" fill="#ffbe5c" ${ln}/><path d="M23 38 L25 21 L38 31 Z" fill="#ffa8c0"/><path d="M82 44 L78 14 L56 30 Z" fill="#ffbe5c" ${ln}/><path d="M77 38 L75 21 L62 31 Z" fill="#ffa8c0"/><ellipse cx="50" cy="57" rx="35" ry="30" fill="#ffbe5c" ${ln}/><path d="M43 27 L45 37 M50 26 L50 38 M57 27 L55 37" stroke="#d97b29" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="50" cy="67" rx="14" ry="9" fill="#fff5e6"/>${eye(35, 54)}${eye(65, 54)}${cheek(63)}<polygon points="46,59 54,59 50,63" fill="#ff6b8b"/>${catM(64)}<path d="M12 58 L23 60 M13 65 L23 64 M88 58 L77 60 M87 65 L77 64" stroke="#7a4c28" stroke-width="2.2" stroke-linecap="round"/>`; break;
+    case 'dog': body = `<ellipse cx="18" cy="56" rx="12" ry="22" transform="rotate(14 18 56)" fill="#a6693a" ${ln}/><ellipse cx="82" cy="56" rx="12" ry="22" transform="rotate(-14 82 56)" fill="#a6693a" ${ln}/><ellipse cx="50" cy="55" rx="34" ry="31" fill="#e6a96b" ${ln}/><ellipse cx="50" cy="66" rx="19" ry="13" fill="#fff6e6"/>${eye(36, 52)}${eye(64, 52)}${cheek(62)}<ellipse cx="50" cy="59" rx="6" ry="4.5" fill="#36241c"/>${catM(65)}<path d="M46 68 Q50 75 54 68" fill="#ff6b8b"/>`; break;
+    case 'lion': { let m = ''; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; m += `<circle cx="${(50 + Math.cos(a) * 34).toFixed(1)}" cy="${(54 + Math.sin(a) * 32).toFixed(1)}" r="12.5" fill="#e07430" stroke="#2b2238" stroke-width="3"/>`; } body = m + `<circle cx="28" cy="30" r="9" fill="#ffd166" ${ln}/><circle cx="72" cy="30" r="9" fill="#ffd166" ${ln}/><ellipse cx="50" cy="56" rx="29" ry="26" fill="#ffd166" ${ln}/><ellipse cx="50" cy="65" rx="14" ry="9" fill="#fff5df"/>${eye(38, 53, 5.2)}${eye(62, 53, 5.2)}${cheek(62)}<polygon points="45,59 55,59 50,64" fill="#8c3b18"/>${catM(65)}`; break; }
+    case 'tiger': body = `<circle cx="25" cy="29" r="11" fill="#ffa336" ${ln}/><circle cx="25" cy="29" r="5.5" fill="#2b2238"/><circle cx="75" cy="29" r="11" fill="#ffa336" ${ln}/><circle cx="75" cy="29" r="5.5" fill="#2b2238"/><ellipse cx="50" cy="57" rx="35" ry="30" fill="#ffa336" ${ln}/><path d="M40 31 H60 M44 38 H56 M50 28 V42 M18 52 L28 54 M19 60 L28 59 M82 52 L72 54 M81 60 L72 59" stroke="#2b2238" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="50" cy="67" rx="16" ry="11" fill="#fff8eb"/>${eye(36, 54)}${eye(64, 54)}${cheek(64)}<polygon points="45,59 55,59 50,64" fill="#ff6b8b"/>${catM(65)}`; break;
+    case 'rabbit': body = `<ellipse cx="34" cy="24" rx="10" ry="22" transform="rotate(-10 34 24)" fill="#fff" ${ln}/><ellipse cx="34" cy="25" rx="5.5" ry="15" transform="rotate(-10 34 25)" fill="#ffb5c8"/><ellipse cx="66" cy="26" rx="10" ry="20" transform="rotate(24 66 26)" fill="#fff" ${ln}/><ellipse cx="66" cy="27" rx="5.5" ry="13" transform="rotate(24 66 27)" fill="#ffb5c8"/><ellipse cx="50" cy="61" rx="34" ry="28" fill="#fff" ${ln}/><path d="M52 34 L63 29 L60 40 Z M52 34 L43 27 L41 38 Z" fill="#ff6b9d" ${ln}/><circle cx="52" cy="34" r="4" fill="#ff4d7e" ${ln}/>${eye(36, 58)}${eye(64, 58)}${cheek(67)}<ellipse cx="50" cy="63" rx="4.5" ry="3.2" fill="#ff7aa5"/>${catM(67)}`; break;
+    case 'bear': body = `<circle cx="24" cy="29" r="12" fill="#b0764a" ${ln}/><circle cx="24" cy="29" r="6" fill="#f5d7b2"/><circle cx="76" cy="29" r="12" fill="#b0764a" ${ln}/><circle cx="76" cy="29" r="6" fill="#f5d7b2"/><ellipse cx="50" cy="57" rx="35" ry="30" fill="#b0764a" ${ln}/><ellipse cx="50" cy="65" rx="15" ry="11" fill="#f5d7b2"/>${eye(35, 53)}${eye(65, 53)}${cheek(63)}<ellipse cx="50" cy="60" rx="5.5" ry="4" fill="#33221a"/>${catM(65)}`; break;
+    case 'penguin': body = `<ellipse cx="50" cy="59" rx="34" ry="29" fill="#3a4c7a" ${ln}/><path d="M23 64 Q23 39 40 42 Q50 48 60 42 Q77 39 77 64 Q74 86 50 86 Q26 86 23 64 Z" fill="#fff"/><path d="M24 38 Q50 18 76 38 Z" fill="#ff5470" ${ln}/><rect x="22" y="34" width="56" height="8" rx="4" fill="#fff" ${ln}/><circle cx="50" cy="18" r="8" fill="#fff" ${ln}/>${eye(36, 57)}${eye(64, 57)}${cheek(65)}<ellipse cx="50" cy="64" rx="9" ry="5.5" fill="#ffa526" ${ln}/>`; break;
+    case 'fox': body = `<path d="M16 44 L19 12 L44 30 Z" fill="#ff8438" ${ln}/><path d="M21 37 L23 19 L38 30 Z" fill="#fff5e6"/><path d="M84 44 L81 12 L56 30 Z" fill="#ff8438" ${ln}/><path d="M79 37 L77 19 L62 30 Z" fill="#fff5e6"/><ellipse cx="50" cy="57" rx="36" ry="29" fill="#ff8438" ${ln}/><path d="M16 62 Q34 52 50 66 Q66 52 84 62 Q78 86 50 86 Q22 86 16 62 Z" fill="#fff6eb"/>${eye(36, 53)}${eye(64, 53)}${cheek(63)}<ellipse cx="50" cy="62" rx="5" ry="3.8" fill="#2b2238"/>${catM(67)}`; break;
+    case 'frog': body = `<circle cx="31" cy="33" r="14" fill="#7be05c" ${ln}/><circle cx="69" cy="33" r="14" fill="#7be05c" ${ln}/><ellipse cx="50" cy="60" rx="37" ry="26" fill="#7be05c" ${ln}/><path d="M42 29 L45 17 L50 24 L55 17 L58 29 Z" fill="#ffd23f" ${ln}/><circle cx="31" cy="33" r="8.5" fill="#fff"/><circle cx="69" cy="33" r="8.5" fill="#fff"/>${eye(31, 33, 5.2)}${eye(69, 33, 5.2)}${cheek(63, '#ff8fab')}<path d="M34 62 Q50 74 66 62" fill="none" stroke="#2b2238" stroke-width="3.2" stroke-linecap="round"/>`; break;
+    case 'pig': body = `<path d="M22 40 Q14 20 35 26 Z" fill="#ffb8d0" ${ln}/><path d="M78 40 Q86 20 65 26 Z" fill="#ffb8d0" ${ln}/><ellipse cx="50" cy="57" rx="35" ry="30" fill="#ffb8d0" ${ln}/><circle cx="72" cy="29" r="5" fill="#ffe14d" ${ln}/><circle cx="66" cy="33" r="4" fill="#fff"/><circle cx="77" cy="33" r="4" fill="#fff"/>${eye(34, 52)}${eye(66, 52)}${cheek(63, '#ff7aa5')}<ellipse cx="50" cy="61" rx="13" ry="9" fill="#ff8fb6" ${ln}/><ellipse cx="45" cy="61" rx="2.8" ry="4" fill="#9c3a5c"/><ellipse cx="55" cy="61" rx="2.8" ry="4" fill="#9c3a5c"/>${smile(71)}`; break;
+    case 'chick': body = `<path d="M44 26 Q40 13 49 20 Q53 11 58 21 Q65 16 58 27" fill="#ffe45e" ${ln}/><ellipse cx="50" cy="57" rx="34" ry="30" fill="#ffe45e" ${ln}/><path d="M22 41 L32 32 L40 40 L50 30 L60 40 L68 32 L78 41 Q72 20 50 20 Q28 20 22 41 Z" fill="#fffdf5" ${ln}/>${eye(35, 55)}${eye(65, 55)}${cheek(63)}<ellipse cx="50" cy="62" rx="8.5" ry="5.5" fill="#ff962e" ${ln}/>`; break;
+    case 'hamster': body = `<circle cx="25" cy="31" r="10" fill="#f7b977" ${ln}/><circle cx="25" cy="31" r="5" fill="#ffb3c6"/><circle cx="75" cy="31" r="10" fill="#f7b977" ${ln}/><circle cx="75" cy="31" r="5" fill="#ffb3c6"/><ellipse cx="50" cy="58" rx="37" ry="29" fill="#f7b977" ${ln}/><path d="M16 62 Q30 48 50 56 Q70 48 84 62 Q82 86 50 86 Q18 86 16 62 Z" fill="#fff8ee"/><path d="M47 29 L50 40 L53 29" fill="#d98a42"/>${eye(35, 53)}${eye(65, 53)}${cheek(64)}<ellipse cx="50" cy="59" rx="4" ry="3" fill="#ff7aa5"/>${catM(64)}`; break;
+    case 'koala': body = `<circle cx="20" cy="48" r="17" fill="#a8b0c4" ${ln}/><circle cx="21" cy="49" r="10" fill="#f2f4fa"/><circle cx="80" cy="48" r="17" fill="#a8b0c4" ${ln}/><circle cx="79" cy="49" r="10" fill="#f2f4fa"/><ellipse cx="50" cy="57" rx="32" ry="29" fill="#a8b0c4" ${ln}/><path d="M50 28 Q56 15 67 17 Q60 27 50 28" fill="#5fd068" ${ln}/>${eye(36, 54, 5.2)}${eye(64, 54, 5.2)}${cheek(64)}<ellipse cx="50" cy="59" rx="7" ry="10" fill="#3a3d4d"/>${smile(71)}`; break;
+    case 'unicorn': body = `<path d="M22 44 L23 19 L40 33 Z" fill="#fff" ${ln}/><path d="M78 44 L77 19 L60 33 Z" fill="#fff" ${ln}/><polygon points="44,31 56,31 50,8" fill="#ffd23f" ${ln}/><ellipse cx="50" cy="59" rx="33" ry="28" fill="#fff" ${ln}/><circle cx="38" cy="33" r="8" fill="#ff85c0" ${ln}/><circle cx="50" cy="31" r="8" fill="#6ee7ff" ${ln}/><circle cx="62" cy="33" r="8" fill="#c084fc" ${ln}/>${eye(36, 58)}${eye(64, 58)}${cheek(67, '#ff9ad5')}${smile(67)}`; break;
+    case 'dino': body = `<circle cx="38" cy="24" r="7" fill="#ff7b89" ${ln}/><circle cx="52" cy="21" r="8" fill="#ffd23f" ${ln}/><circle cx="66" cy="25" r="7" fill="#ff7b89" ${ln}/><ellipse cx="50" cy="58" rx="35" ry="29" fill="#7be0b4" ${ln}/><ellipse cx="50" cy="70" rx="22" ry="14" fill="#d8f9e4"/>${eye(35, 53)}${eye(65, 53)}${cheek(63)}<circle cx="46" cy="58" r="2" fill="#2b2238"/><circle cx="54" cy="58" r="2" fill="#2b2238"/>${smile(65)}`; break;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+}
+function kartPreviewSvg(ch, col) {
+  const C = COLORS[col] || COLORS[0], dark = '#2b2238';
+  const face = charSvg(ch).replace('<svg viewBox="0 0 100 100" aria-hidden="true">', '').replace('</svg>', '');
+  return `<svg viewBox="0 0 168 132" aria-hidden="true">
+    <ellipse cx="84" cy="118" rx="60" ry="10" fill="#1d243326"/>
+    <g transform="translate(40,2) scale(.88)">${face}</g>
+    <rect x="20" y="88" width="26" height="28" rx="9" fill="#282834" stroke="${dark}" stroke-width="3.6"/>
+    <rect x="122" y="88" width="26" height="28" rx="9" fill="#282834" stroke="${dark}" stroke-width="3.6"/>
+    <circle cx="33" cy="102" r="6" fill="#e5e7ef"/><circle cx="135" cy="102" r="6" fill="#e5e7ef"/>
+    <path d="M28 96 Q28 74 52 72 H116 Q140 74 140 96 Q140 112 118 112 H50 Q28 112 28 96 Z" fill="${C}" stroke="${dark}" stroke-width="3.8"/>
+    <path d="M52 74 H116 Q128 74 130 85 H38 Q40 74 52 74 Z" fill="#ffffff55"/>
+    <rect x="75" y="72" width="18" height="40" rx="5" fill="#ffffffcc"/>
+    <circle cx="46" cy="94" r="9" fill="#fff6a8" stroke="${dark}" stroke-width="3"/><circle cx="122" cy="94" r="9" fill="#fff6a8" stroke="${dark}" stroke-width="3"/>
+    <circle cx="44" cy="91" r="2.8" fill="#fff"/><circle cx="120" cy="91" r="2.8" fill="#fff"/>
+    <rect x="64" y="102" width="40" height="8" rx="4" fill="#282834"/>
+  </svg>`;
 }
 
 /* ==========================================================
@@ -425,7 +526,7 @@ const MAPS = [
   { k: 'forest', bgm: { s: 'A', t: 60, b: 150, l: 'pulse' }, n: '숲 계곡', e: '🌲', d: '초록 언덕을 넘는 숲길', W: 16, R: 6, grip: 9, off: .5, hmax: 10,
     sky: '#8fd3ff', fog: '#d6f0ff', ground: '#6cc24a', shoulder: '#5aa83f', wall: ['#2f6fd6', '#ffffff'], road: '#55595f', curb: ['#e23b3b', '#ffffff'], bank: '#7a5a3a',
     pts: P(48, t => { const r = 150 + 30 * Math.sin(2 * t) + 22 * Math.sin(3 * t + 1.3); return [r * Math.cos(t) * 1.25, 5 + 5 * Math.sin(2 * t + .5), r * Math.sin(t)]; }) },
-  { k: 'snow', bgm: { s: 'A', t: 55, b: 140, l: 'tri', e: 1 }, n: '빙하 능선', e: '❄️', d: '미끄러운 얼음길! 드리프트 필수', W: 17, R: 6, grip: 4.2, off: .55, hmax: 6,
+  { k: 'snow', bgm: { s: 'A', t: 55, b: 140, l: 'tri', e: 1 }, n: '빙하 능선', e: '❄️', d: '미끄러운 얼음길! 빙결 조심', W: 17, R: 6, grip: 4.2, off: .55, hmax: 6, env: 'snow',
     sky: '#b9dcff', fog: '#eef6ff', ground: '#f4f8ff', shoulder: '#e3eefa', wall: ['#3a8fe0', '#ffffff'], road: '#7d8fa6', curb: ['#3a8fe0', '#ffffff'], bank: '#c9dbef',
     pts: P(48, t => [225 * Math.cos(t), 3 + 3 * Math.sin(2 * t), 120 * Math.sin(t) - 30 * Math.sin(3 * t) * Math.abs(Math.sin(t))]) },
   { k: 'desert', bgm: { s: 'B', t: 57, b: 156, l: 'pulse' }, n: '모래 언덕', e: '🏜️', d: '모래밭에 빠지면 느려져요', W: 16, R: 8, grip: 8, off: .42, hmax: 5,
@@ -434,7 +535,7 @@ const MAPS = [
   { k: 'city', bgm: { s: 'B', t: 52, b: 164, l: 'pulse12' }, n: '고가도로', e: '🌆', d: '빌딩 숲 위를 달리는 고가도로', W: 17, R: 5, grip: 9, off: .5, hmax: 12, city: 1,
     sky: '#a9d6ff', fog: '#dde8f2', ground: '#8f969e', shoulder: '#a7adb3', wall: ['#f2f2f2', '#ff8a1f'], road: '#44474d', curb: ['#ffd23f', '#333333'], bank: '#b9bec4',
     pts: P(56, t => { const u = clamp((Math.sin(t) + .35) / 1.1, 0, 1); return [205 * sp(Math.cos(t), .6), 12 * u * u * (3 - 2 * u), 125 * sp(Math.sin(t), .6)]; }) },
-  { k: 'candy', bgm: { s: 'A', t: 53, b: 160, l: 'pulse12' }, n: '과자 나라', e: '🍭', d: '달콤한 초콜릿 길', W: 16, R: 6, grip: 9, off: .5, hmax: 4,
+  { k: 'candy', bgm: { s: 'A', t: 53, b: 160, l: 'pulse12' }, n: '과자 나라', e: '🍭', d: '탱탱 젤리가 튕겨내는 달콤 길', W: 16, R: 6, grip: 9, off: .5, hmax: 4,
     sky: '#ffd6f2', fog: '#fff0fa', ground: '#ffc4e6', shoulder: '#fff0c9', wall: ['#ff5fb8', '#ffffff'], road: '#6b3e2e', curb: ['#ff5fb8', '#ffffff'], bank: '#b87a4b',
     pts: P(50, t => { const r = 150 + 20 * Math.sin(5 * t + .4); return [r * Math.cos(t) * 1.15, 2 + 2 * Math.sin(3 * t), r * Math.sin(t)]; }) },
   { k: 'space', bgm: { s: 'B', t: 50, b: 138, l: 'sine', e: 1 }, n: '우주 정거장', e: '🪐', d: '별 사이를 떠다니는 무지개 길', W: 16, R: 5, grip: 8.5, off: .5, hmax: 0, space: 1,
@@ -443,6 +544,21 @@ const MAPS = [
   { k: 'school', bgm: { s: 'A', t: 62, b: 152, l: 'pulse' }, n: '우리 학교', e: '🏫', d: '강북초 운동장을 한 바퀴!', W: 18, R: 6, grip: 9, off: .55, hmax: 0, lanes: 1,
     sky: '#8fd3ff', fog: '#e2f4ff', ground: '#73c050', shoulder: '#c98a5a', wall: ['#1f8f4e', '#ffffff'], road: '#c8553d', curb: ['#ffffff', '#ffffff'], bank: '#8a6a4a',
     pts: stadium(200, 72, 20) },
+  { k: 'beach', bgm: { s: 'A', t: 64, b: 156, l: 'pulse' }, n: '산호 해변', e: '🏖️', d: '에메랄드 바다와 게가 다니는 해변', W: 17, R: 6, grip: 8.6, off: .46, hmax: 6, pads: [.22, .48, .72, .88],
+    sky: '#6ce0ff', fog: '#c7f5ff', ground: '#1fb6d4', shoulder: '#ffe082', wall: ['#ff6b6b', '#ffffff'], road: '#c98e54', curb: ['#ff6b6b', '#ffffff'], bank: '#f4c76b',
+    pts: P(54, t => { const r = 158 + 34 * Math.sin(2 * t - .4) - 16 * Math.cos(3 * t); return [r * Math.cos(t) * 1.18, 2.2 + 3.8 * Math.max(0, Math.sin(t + .6)) ** 2, r * Math.sin(t)]; }) },
+  { k: 'volcano', bgm: { s: 'B', t: 54, b: 168, l: 'pulse12' }, n: '용암 화산', e: '🌋', d: '불꽃이 솟는 짜릿한 화산 협곡!', W: 16, R: 5, grip: 8.8, off: .45, hmax: 12, dark: 1, env: 'fire', pads: [.25, .52, .76, .91],
+    sky: '#3d1424', fog: '#6e2214', ground: '#c2410c', shoulder: '#4a3531', wall: ['#ff5a1f', '#ffd23f'], road: '#2c252b', curb: ['#ff5a1f', '#ffd23f'], bank: '#3b2624',
+    pts: P(56, t => { const r = 165 + 36 * Math.sin(3 * t) + 16 * Math.cos(2 * t); return [r * Math.cos(t) * 1.12, 5 + 6 * Math.sin(3 * t + .8) + 1.5 * Math.cos(2 * t), r * Math.sin(t)]; }) },
+  { k: 'ocean', bgm: { s: 'A', t: 58, b: 146, l: 'tri', e: 1 }, n: '바닷속 왕국', e: '🌊', d: '해파리가 통통! 신비한 산호초 길', W: 17, R: 6, grip: 6.6, off: .55, hmax: 8, env: 'bubble', pads: [.2, .45, .68, .86],
+    sky: '#0284c7', fog: '#0ea5e9', ground: '#0369a1', shoulder: '#38bdf8', wall: ['#2dd4bf', '#fef08a'], road: '#1e4675', curb: ['#2dd4bf', '#ffffff'], bank: '#0c4a6e',
+    pts: P(56, t => { const r = 156 + 30 * Math.cos(4 * t + .5) + 14 * Math.sin(t); return [r * Math.cos(t) * 1.18, 4 + 3.8 * Math.sin(4 * t), r * Math.sin(t) * 1.04]; }) },
+  { k: 'sakura', bgm: { s: 'A', t: 62, b: 148, l: 'tri', e: 1 }, n: '벚꽃 마을', e: '🌸', d: '꽃잎이 흩날리는 봄빛 언덕길', W: 16, R: 6, grip: 9, off: .52, hmax: 8, env: 'sakura',
+    sky: '#ffd4e8', fog: '#fff0f7', ground: '#86d96a', shoulder: '#fbcfe8', wall: ['#f472b6', '#ffffff'], road: '#695d6e', curb: ['#f472b6', '#ffffff'], bank: '#8f6b58',
+    pts: P(54, t => { const r = 160 + 26 * Math.sin(2 * t + .9) + 24 * Math.cos(3 * t); return [r * Math.cos(t) * 1.2, 3.8 + 4.2 * Math.sin(2 * t), r * Math.sin(t)]; }) },
+  { k: 'park', bgm: { s: 'B', t: 59, b: 166, l: 'pulse12', e: 1 }, n: '야간 놀이공원', e: '🎡', d: '반짝이는 네온과 부스터 천국!', W: 17, R: 5, grip: 9.2, off: .55, hmax: 10, dark: 1, neon: 1, env: 'spark', pads: [.18, .36, .54, .72, .88],
+    sky: '#181040', fog: '#2a1863', ground: '#241848', shoulder: '#4c2c91', wall: ['#ff4fd8', '#ffe14d'], road: '#33285e', curb: ['#28f0ff', '#ffe14d'], bank: '#1e1440',
+    pts: P(60, t => { const x = 212 * sp(Math.cos(t), .68) + 18 * Math.sin(3 * t), z = 130 * sp(Math.sin(t), .68); const y = 2 + 8 * Math.max(0, Math.sin(2 * t - .5)) ** 2; return [x, y, z]; }) },
 ];
 
 /* ---------------- 트랙 계산 ---------------- */
@@ -460,26 +576,27 @@ function trackData(mi) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const s of S) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); z0 = Math.min(z0, s.z); z1 = Math.max(z1, s.z); }
   const grid = new Map(), C = 20;
   S.forEach((s, i) => { if (i % 2) return; const key = Math.floor(s.x / C) + ',' + Math.floor(s.z / C); if (!grid.has(key)) grid.set(key, []); grid.get(key).push(i); });
+  const padFrac = m.pads || [.3, .56, .8];
   const tr = {
     mi, m, S, N, len, W: m.W, R: m.R, bb: { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 }, grid, C,
-    pads: [.3, .56, .8].map((f, j) => ({ idx: Math.round(f * N), d: (j % 2 ? 1 : -1) * m.W / 4 })),
-    rows: [.14, .4, .64, .9].map(f => Math.round(f * N)),
+    pads: padFrac.map((f, j) => ({ idx: Math.round(f * N), d: (j % 2 ? 1 : -1) * m.W / 4 })),
+    rows: [.12, .36, .60, .84].map(f => Math.round(f * N)),
   };
   tr.dmin = m.W / 2 + m.R + 4 + (m.city || m.space ? 2 : (m.hmax || 0) * 1.6);
   /* 장애물 — 출발 직후 구간에 많이, 가운데 구간에 조금 (모든 친구 화면에서 같은 자리·같은 움직임) */
-  const RO = rng(4321 + mi * 97), avoid = i => [...tr.rows, ...tr.pads.map(p => p.idx)].some(j => Math.abs(i - j) < 10);
+  const RO = rng(4321 + mi * 97), avoid = i => [...tr.rows, ...tr.pads.map(p => p.idx)].some(j => Math.abs(i - j) < 11);
   tr.obs = []; tr.mov = [];
   const zone = (a, b, step, movEvery) => {
     let n = 0;
     for (let i = Math.round(a * N); i < b * N; i += step) {
       if (avoid(i)) continue; n++;
-      if (movEvery && n % movEvery === 0) { tr.mov.push({ idx: i, amp: m.W / 2 - 1.3, w: .9 + RO() * .7, ph: RO() * TAU }); continue; }
+      if (movEvery && n % movEvery === 0) { tr.mov.push({ idx: i, amp: m.W / 2 - 1.4, w: .95 + RO() * .75, ph: RO() * TAU }); continue; }
       const slots = [-6, -3, 0, 3, 6].map(v => v * m.W / 16).sort(() => RO() - .5), cnt = 2 + (RO() < .45 ? 1 : 0);
-      for (const d of slots.slice(0, cnt)) tr.obs.push({ idx: i + Math.round((RO() - .5) * 4), d: d + (RO() - .5) * 1.2, r: RO() * TAU });
+      for (const d of slots.slice(0, cnt)) tr.obs.push({ idx: i + Math.round((RO() - .5) * 4), d: d + (RO() - .5) * 1.1, r: RO() * TAU });
     }
   };
   zone(OBST_FROM, OBST_TO, 26, 3);
-  zone(.5, .76, 48, 2);
+  zone(.5, .78, 46, 2);
   tr.obsZone = Math.round(OBST_FROM * N);
   for (const o of tr.obs) { const s = S[((o.idx % N) + N) % N]; o.x = s.x + s.nx * o.d; o.z = s.z + s.nz * o.d; o.y = s.y; o.idx = ((o.idx % N) + N) % N; }
   return tr;
@@ -557,31 +674,32 @@ function noiseTex(base, amt, size = 128) {
 function buildWorld(mi, q) {
   const tr = trackData(mi), m = tr.m, S = tr.S, N = tr.N, W = tr.W, Rr = tr.R, R = rng(1234 + mi * 77);
   const sc = new THREE.Scene(); const disp = [];
-  sc.background = new THREE.Color(m.sky); sc.fog = new THREE.Fog(m.fog, m.space ? 260 : 180, m.space ? 1100 : 820);
-  if (m.space) { sc.add(new THREE.HemisphereLight('#8f9bff', '#2a1050', 1.6)); const d = new THREE.DirectionalLight('#ffffff', 1.6); d.position.set(100, 200, 80); sc.add(d); }
+  sc.background = new THREE.Color(m.sky); sc.fog = new THREE.Fog(m.fog, m.space ? 260 : 170, m.space ? 1100 : m.k === 'ocean' ? 560 : 820);
+  if (m.space || m.dark) { sc.add(new THREE.HemisphereLight(m.k === 'volcano' ? '#ff9d66' : '#a8b0ff', m.k === 'volcano' ? '#4a1208' : '#2a1050', 1.65)); const d = new THREE.DirectionalLight(m.k === 'volcano' ? '#ffcfb3' : '#ffffff', 1.7); d.position.set(100, 200, 80); sc.add(d); }
   else { sc.add(new THREE.HemisphereLight('#ffffff', m.ground, 1.5)); const d = new THREE.DirectionalLight('#fff6e0', 2.0); d.position.set(120, 220, 60); sc.add(d); }
 
   // 바닥
   if (m.ground) {
     const g = new THREE.PlaneGeometry(3000, 3000); g.rotateX(-Math.PI / 2);
-    const t = noiseTex(m.ground, .08, 128); t.repeat.set(120, 120);
-    const gm = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t })); gm.position.set(tr.bb.cx, 0, tr.bb.cz); sc.add(gm);
+    const t = noiseTex(m.ground, m.k === 'volcano' ? .18 : .08, 128); t.repeat.set(120, 120);
+    const gm = new THREE.Mesh(g, m.k === 'volcano' ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshLambertMaterial({ map: t })); gm.position.set(tr.bb.cx, 0, tr.bb.cz); sc.add(gm);
   }
   // 도로
   const roadTex = canvasTex(128, 256, (x, w, h) => {
     x.fillStyle = m.road; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 1800; i++) { x.fillStyle = `rgba(${Math.random() > .5 ? '255,255,255' : '0,0,0'},${Math.random() * .08})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    x.fillStyle = m.space ? '#28f0ff' : '#ffffff';
+    if (m.k === 'beach') { x.fillStyle = '#a86e3b'; for (let y = 0; y < h; y += 16) x.fillRect(0, y, w, 2); }
+    x.fillStyle = (m.space || m.neon) ? '#28f0ff' : m.k === 'volcano' ? '#ff7a1f' : m.k === 'ocean' ? '#5eead4' : '#ffffff';
     x.fillRect(5, 0, 4, h); x.fillRect(w - 9, 0, 4, h);
     if (m.lanes) { for (const f of [.25, .5, .75]) x.fillRect(w * f - 1.5, 0, 3, h); }
-    else { x.fillStyle = m.space ? '#ff4fd8' : (m.k === 'candy' ? '#ff9ad5' : '#ffffffd0'); x.fillRect(w / 2 - 2, 0, 4, h * .45); }
+    else { x.fillStyle = (m.space || m.neon) ? '#ff4fd8' : m.k === 'volcano' ? '#ffd23f' : m.k === 'candy' || m.k === 'sakura' ? '#ff9ad5' : '#ffffffd0'; x.fillRect(w / 2 - 2, 0, 4, h * .45); }
   }, true);
   const yr = i => S[i].y;
   const at = (i, d, dy) => { const s = S[i]; return [s.x + s.nx * d, s.y + dy, s.z + s.nz * d]; };
   const add = (g, mat) => { const me = new THREE.Mesh(g, mat); sc.add(me); return me; };
   add(strip(N, 0, N, i => at(i, -W / 2, .06), i => at(i, W / 2, .06), 12), new THREE.MeshLambertMaterial({ map: roadTex, side: THREE.DoubleSide }));
   const curbTex = canvasTex(32, 64, (x, w, h) => { x.fillStyle = m.curb[0]; x.fillRect(0, 0, w, h / 2); x.fillStyle = m.curb[1]; x.fillRect(0, h / 2, w, h / 2); }, true);
-  const curbMat = m.space ? new THREE.MeshBasicMaterial({ map: curbTex, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ map: curbTex, side: THREE.DoubleSide });
+  const curbMat = (m.space || m.neon || m.k === 'volcano') ? new THREE.MeshBasicMaterial({ map: curbTex, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ map: curbTex, side: THREE.DoubleSide });
   for (const sg of [-1, 1]) {
     add(strip(N, 0, N, i => at(i, sg * W / 2, .07), i => at(i, sg * (W / 2 + 1.2), .07), 3), curbMat);
     const sh = noiseTex(m.shoulder, .1, 64);
@@ -589,7 +707,7 @@ function buildWorld(mi, q) {
   }
   // 벽
   const wallTex = canvasTex(64, 64, (x, w, h) => { x.fillStyle = m.wall[0]; x.fillRect(0, 0, w, h); x.fillStyle = m.wall[1]; x.fillRect(0, 0, w, h * .28); x.fillRect(0, h * .5, w, h * .14); }, true);
-  const wallMat = m.space ? new THREE.MeshBasicMaterial({ map: wallTex, side: THREE.DoubleSide, transparent: true, opacity: .85 }) : new THREE.MeshLambertMaterial({ map: wallTex, side: THREE.DoubleSide });
+  const wallMat = (m.space || m.neon) ? new THREE.MeshBasicMaterial({ map: wallTex, side: THREE.DoubleSide, transparent: true, opacity: .88 }) : new THREE.MeshLambertMaterial({ map: wallTex, side: THREE.DoubleSide });
   const bankMat = new THREE.MeshLambertMaterial({ color: m.bank, side: THREE.DoubleSide });
   for (const sg of [-1, 1]) {
     const e = sg * (W / 2 + Rr);
@@ -604,7 +722,7 @@ function buildWorld(mi, q) {
   add(strip(N, 0, 3, i => at(i, -W / 2, .08), i => at(i, W / 2, .08), 3), new THREE.MeshLambertMaterial({ map: chk, side: THREE.DoubleSide }));
   {
     const s = S[1], g = new THREE.Group(); g.position.set(s.x, s.y, s.z); g.rotation.y = Math.atan2(s.tx, s.tz); sc.add(g);
-    const pm = new THREE.MeshLambertMaterial({ color: m.space ? '#28f0ff' : '#e9e9ef' });
+    const pm = new THREE.MeshLambertMaterial({ color: (m.space || m.neon) ? '#28f0ff' : '#e9e9ef' });
     for (const sg of [-1, 1]) { const p = new THREE.Mesh(Box(1, 8, 1), pm); p.position.set(sg * (W / 2 + 1.5), 4, 0); g.add(p); }
     const bt = canvasTex(1024, 128, (x, w, h) => { x.fillStyle = '#e8233f'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '84px Jua, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('START · FINISH', w / 2, h / 2 + 4); });
     const bn = new THREE.Mesh(Box(W + 4, 2, .5), [pm, pm, pm, pm, new THREE.MeshBasicMaterial({ map: bt }), new THREE.MeshBasicMaterial({ map: bt })]); bn.position.set(0, 7, 0); g.add(bn);
@@ -622,41 +740,101 @@ function buildWorld(mi, q) {
   // 꾸미기
   const DM = tr.dmin;
   THEMES[m.k](sc, tr, R, q, DM, at);
-  // 장애물 모양
+  // 장애물 모양 (맞으면 튀어오르거나 부서졌다가 다시 생겨나요!)
   const OB = OBST_LOOK[m.k];
-  inst(sc, OB.s(), tr.obs.map(o => ({ x: o.x, y: o.y + .06, z: o.z, r: o.r, s: 1 })));
+  const obsMesh = new THREE.InstancedMesh(OB.s(), vcMat(), Math.max(1, tr.obs.length)); obsMesh.count = tr.obs.length; sc.add(obsMesh);
+  const obsState = tr.obs.map(() => ({ hitAt: 0, smashed: 0 }));
   const movMesh = new THREE.InstancedMesh(OB.m(), vcMat(), Math.max(1, tr.mov.length)); movMesh.count = tr.mov.length; sc.add(movMesh);
   const sign = MG(cg(T(Cyl(.12, .12, 3.2, 6), 0, 1.6, 0), '#666'), cg(T(Cyl(1.05, 1.05, .12, 3), 0, 3.6, 0, Math.PI / 2, 0, Math.PI / 2), '#ffd21f'), cg(T(Cyl(.8, .8, .14, 3), 0, 3.6, .02, Math.PI / 2, 0, Math.PI / 2), '#e8233f'));
   { const i0 = tr.obsZone - 8, s0 = S[i0]; inst(sc, sign, [-1, 1].map(sg => { const p = at(i0, sg * (W / 2 + Rr + 1.6), 0); return { x: p[0], y: p[1], z: p[2], r: Math.atan2(s0.tx, s0.tz) + Math.PI, s: 1.2 }; })); }
-  if (!m.space) { const cloud = MG(cg(Sph(5, 8, 6), '#fff'), cg(T(Sph(4, 8, 6), 5, -1, 1), '#fff'), cg(T(Sph(3.6, 8, 6), -5, -1, -1), '#fff'), cg(T(Sph(3, 8, 6), 2, 2.5, 0), '#fff')); inst(sc, cloud, ring(tr, R, 14, -60, 250).map(p => ({ ...p, y: 80 + R() * 50, s: 1.5 + R() * 2 })), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); }
-  const W0 = { sc, tr, boxMesh, boxPos, t: 0 };
-  W0.movPos = tRace => tr.mov.map(o => { const s = S[o.idx], d = o.amp * Math.sin(o.w * Math.max(0, tRace) + o.ph); return { x: s.x + s.nx * d, y: s.y, z: s.z + s.nz * d, idx: o.idx }; });
+  if (!m.space && !m.dark && m.k !== 'ocean') { const cloud = MG(cg(Sph(5, 8, 6), '#fff'), cg(T(Sph(4, 8, 6), 5, -1, 1), '#fff'), cg(T(Sph(3.6, 8, 6), -5, -1, -1), '#fff'), cg(T(Sph(3, 8, 6), 2, 2.5, 0), '#fff')); inst(sc, cloud, ring(tr, R, 14, -60, 250).map(p => ({ ...p, y: 80 + R() * 50, s: 1.5 + R() * 2 })), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); }
+  const W0 = { sc, tr, boxMesh, boxPos, obsMesh, obsState, ob: OB, t: 0 };
+  W0.movPos = tRace => tr.mov.map(o => { const s = S[o.idx], d = o.amp * Math.sin(o.w * Math.max(0, tRace) + o.ph); return { x: s.x + s.nx * d, y: s.y, z: s.z + s.nz * d, idx: o.idx, nx: s.nx, nz: s.nz, dir: Math.cos(o.w * Math.max(0, tRace) + o.ph) >= 0 ? 1 : -1 }; });
   W0.update = (dt, now, hidden, cam, tRace = 0) => {
     W0.t += dt;
-    W0.movPos(tRace).forEach((p, i) => { const o = tr.mov[i]; _o.position.set(p.x, p.y, p.z); _o.rotation.set(m.city ? 0 : W0.t * 3, Math.atan2(S[o.idx].nx, S[o.idx].nz) + (m.city ? (Math.cos(o.w * Math.max(0, tRace) + o.ph) > 0 ? 0 : Math.PI) : 0), 0); _o.scale.setScalar(1); _o.updateMatrix(); movMesh.setMatrixAt(i, _o.matrix); });
+    // 고정 장애물: 맞으면 통통 튀거나 부서졌다가 3초 뒤 복구!
+    tr.obs.forEach((o, i) => {
+      const st = obsState[i], age = st.hitAt ? (now - st.hitAt) / 1000 : 99;
+      let scv = 1, dy = .06, rx = 0, rz = 0;
+      if (st.smashed && age < 3.2) { scv = age < .25 ? 1 + age * 1.6 : 0.001; }
+      else if (age < .65) { const p = age / .65; dy = .06 + Math.sin(p * Math.PI) * 1.4; scv = 1 + Math.sin(p * Math.PI * 3) * .28 * (1 - p); rx = Math.sin(p * Math.PI * 2) * .45; rz = Math.cos(p * Math.PI * 2) * .35; }
+      else if (st.smashed && age >= 3.2) st.smashed = 0;
+      _o.position.set(o.x, o.y + dy, o.z); _o.rotation.set(rx, o.r, rz); _o.scale.setScalar(scv); _o.updateMatrix(); obsMesh.setMatrixAt(i, _o.matrix);
+    });
+    obsMesh.instanceMatrix.needsUpdate = true;
+    W0.movPos(tRace).forEach((p, i) => {
+      const o = tr.mov[i], yaw = Math.atan2(S[o.idx].nx, S[o.idx].nz);
+      _o.position.set(p.x, p.y + (m.k === 'ocean' ? Math.sin(W0.t * 4 + i) * .45 : 0), p.z);
+      _o.rotation.set(OB.mFace ? 0 : W0.t * 3.2, yaw + (OB.mFace ? (p.dir > 0 ? 0 : Math.PI) : 0), 0);
+      _o.scale.setScalar(1); _o.updateMatrix(); movMesh.setMatrixAt(i, _o.matrix);
+    });
     movMesh.instanceMatrix.needsUpdate = true;
     boxPos.forEach((b, i) => { const vis = !(hidden && hidden[i] > now); _o.position.set(b.x, b.y + Math.sin(W0.t * 2 + i) * .25, b.z); _o.rotation.set(W0.t * .7, W0.t * 1.1 + i, 0); _o.scale.setScalar(vis ? 1 : 0.001); _o.updateMatrix(); boxMesh.setMatrixAt(i, _o.matrix); });
     boxMesh.instanceMatrix.needsUpdate = true;
-    if (W0.snow && cam) { const p = W0.snow.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (6 + (i % 7)); if (a[i + 1] < -5) a[i + 1] += 70; } p.needsUpdate = true; W0.snow.position.set(Math.round(cam.position.x / 4) * 4, cam.position.y - 10, Math.round(cam.position.z / 4) * 4); }
+    if (W0.env && cam) {
+      const p = W0.env.geometry.attributes.position, a = p.array, up = m.env === 'fire' || m.env === 'bubble';
+      for (let i = 0; i < a.length; i += 3) {
+        a[i + 1] += (up ? 1 : -1) * dt * (m.env === 'sakura' ? 3.5 + (i % 4) : 6 + (i % 7));
+        if (m.env === 'sakura') a[i] += Math.sin(W0.t * 1.6 + i) * dt * 2.5;
+        if (up && a[i + 1] > 70) a[i + 1] -= 75;
+        if (!up && a[i + 1] < -5) a[i + 1] += 70;
+      }
+      p.needsUpdate = true; W0.env.position.set(Math.round(cam.position.x / 4) * 4, cam.position.y - 10, Math.round(cam.position.z / 4) * 4);
+    }
   };
-  if (m.k === 'snow') { const n = Math.round(900 * q), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - .5) * 140; a[i * 3 + 1] = Math.random() * 70; a[i * 3 + 2] = (Math.random() - .5) * 140; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); W0.snow = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff', size: .45 })); W0.snow.frustumCulled = false; sc.add(W0.snow); }
+  if (m.env) {
+    const n = Math.round(800 * q), a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - .5) * 140; a[i * 3 + 1] = Math.random() * 70; a[i * 3 + 2] = (Math.random() - .5) * 140; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    const ec = { snow: '#ffffff', fire: '#ff922b', bubble: '#bae6fd', sakura: '#ff9ec8', spark: '#fde047' }[m.env] || '#fff';
+    W0.env = new THREE.Points(g, new THREE.PointsMaterial({ color: ec, size: m.env === 'sakura' || m.env === 'bubble' ? .75 : .55 })); W0.env.frustumCulled = false; sc.add(W0.env);
+  }
   W0.dispose = () => { sc.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(mm => { if (mm === VC) return; if (mm.map) mm.map.dispose(); mm.dispose(); }); }); };
   return W0;
 }
 
-/* ---------------- 장애물 모양 (s: 가만히 있는 것, m: 좌우로 움직이는 것) ---------------- */
+/* ---------------- 장애물 모양 + 정확한 충돌 크기/효과 ---------------- */
 const OBST_FROM = .05, OBST_TO = .34;    // 한 바퀴 중 장애물을 많이 둘 구간 (0=출발선, 1=한 바퀴)
-const cone = () => MG(cg(T(Box(1.4, .15, 1.4), 0, .08, 0), '#ff7a1a'), cg(T(Cone(.6, 1.6, 10), 0, .95, 0), '#ff7a1a'), cg(T(Cyl(.36, .45, .3, 10), 0, .95, 0), '#ffffff'));
-const ballG = (c1, c2) => MG(cg(T(Sph(1.8, 14, 10), 0, 1.8, 0), c1), cg(T(new THREE.TorusGeometry(1.8, .18, 6, 20), 0, 1.8, 0), c2), cg(T(new THREE.TorusGeometry(1.8, .18, 6, 20), 0, 1.8, 0, 0, Math.PI / 2), c2));
-const rockG = c => MG(cg(T(new THREE.DodecahedronGeometry(1.1, 0), 0, .7, 0, 0, 0, 0, 1.2, .9, 1), c), cg(T(new THREE.DodecahedronGeometry(.6, 0), .9, .4, .3), c));
+const cone = () => MG(cg(T(Box(1.5, .18, 1.5), 0, .09, 0), '#ff7a1a'), cg(T(Cone(.65, 1.7, 10), 0, 1.0, 0), '#ff7a1a'), cg(T(Cyl(.4, .5, .34, 10), 0, 1.0, 0), '#ffffff'));
+const ballG = (c1, c2) => MG(cg(T(Sph(1.85, 14, 10), 0, 1.85, 0), c1), cg(T(new THREE.TorusGeometry(1.85, .2, 6, 20), 0, 1.85, 0), c2), cg(T(new THREE.TorusGeometry(1.85, .2, 6, 20), 0, 1.85, 0, 0, Math.PI / 2), c2));
+const rockG = c => MG(cg(T(new THREE.DodecahedronGeometry(1.15, 0), 0, .75, 0, 0, 0, 0, 1.25, .95, 1.05), c), cg(T(new THREE.DodecahedronGeometry(.65, 0), .9, .45, .3), c));
 const OBST_LOOK = {
-  forest: { s: () => MG(cg(T(Cyl(.55, .55, 3.2, 10), 0, .55, 0, 0, 0, Math.PI / 2), '#8b5a2b'), cg(T(Cyl(.45, .45, 3.25, 10), 0, .55, 0, 0, 0, Math.PI / 2), '#d9a66b')), m: () => ballG('#8a8f96', '#6b7078') },
-  snow: { s: () => MG(cg(T(Box(1.6, 1.4, 1.6), 0, .7, 0), '#a8dcff'), cg(T(Box(1, .5, 1), .2, 1.65, .1), '#d6efff')), m: () => ballG('#ffffff', '#d6e8fa') },
-  desert: { s: () => rockG('#d98b4a'), m: () => MG(cg(T(new THREE.IcosahedronGeometry(1.7, 1), 0, 1.7, 0), '#b08850'), cg(T(new THREE.IcosahedronGeometry(1.2, 0), 0, 1.7, 0), '#8a6a3a')) },
-  city: { s: cone, m: () => MG(cg(T(Box(2.2, 1, 4), 0, .9, 0), '#2f7cff'), cg(T(Box(1.9, .8, 2.2), 0, 1.75, -.2), '#bfe3ff'), ...[[-1, 1.3], [1, 1.3], [-1, -1.3], [1, -1.3]].map(([x, z]) => cg(T(Cyl(.45, .45, .35, 10), x * 1.05, .45, z, 0, 0, Math.PI / 2), '#222'))) },
-  candy: { s: () => MG(cg(T(new THREE.SphereGeometry(1.1, 12, 8, 0, TAU, 0, Math.PI / 2), 0, 0, 0, 0, 0, 0, 1, 1.2, 1), '#ff5f8a'), cg(T(Sph(.25, 6, 4), 0, 1.4, 0), '#ffffff')), m: () => ballG('#ff9ad5', '#ffffff') },
-  space: { s: () => MG(cg(T(new THREE.OctahedronGeometry(.9, 0), 0, 1.1, 0, 0, 0, 0, 1, 1.6, 1), '#28f0ff'), cg(T(new THREE.OctahedronGeometry(.5, 0), .8, .6, 0, 0, 0, .5, 1, 1.5, 1), '#ff4fd8')), m: () => MG(cg(T(new THREE.DodecahedronGeometry(1.8, 0), 0, 1.8, 0), '#8a84a3'), cg(T(Sph(.5, 6, 4), 1, 2.6, 1.2), '#6b6585')) },
-  school: { s: cone, m: () => MG(cg(T(Sph(1.8, 16, 12), 0, 1.8, 0), '#ffffff'), ...[[0, 1], [1, 0], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => cg(T(Cyl(.55, .55, .1, 5), a * 1.25, 1.8 + b * 1.25, a || b ? 0 : 1.76, Math.PI / 2, 0, 0), '#222'))) },
+  forest:  { sr: 2.0, slen: 1.25, mr: 2.85, sfx: 'crash', mfx: 'boing',
+    s: () => MG(cg(T(Cyl(.58, .58, 3.2, 10), 0, .58, 0, 0, 0, Math.PI / 2), '#8b5a2b'), cg(T(Cyl(.48, .48, 3.26, 10), 0, .58, 0, 0, 0, Math.PI / 2), '#d9a66b')),
+    m: () => ballG('#8a8f96', '#6b7078') },
+  snow:    { sr: 2.25, mr: 2.9, sfx: 'ice', mfx: 'ice',
+    s: () => MG(cg(T(Box(1.7, 1.5, 1.7), 0, .75, 0), '#90d8ff'), cg(T(Box(1.1, .55, 1.1), .2, 1.75, .1), '#d6f3ff')),
+    m: () => ballG('#ffffff', '#bae6fd') },
+  desert:  { sr: 2.25, mr: 2.85, sfx: 'crash', mfx: 'crash',
+    s: () => rockG('#d98b4a'),
+    m: () => MG(cg(T(new THREE.IcosahedronGeometry(1.75, 1), 0, 1.75, 0), '#b08850'), cg(T(new THREE.IcosahedronGeometry(1.25, 0), 0, 1.75, 0), '#8a6a3a')) },
+  city:    { sr: 2.0, mr: 2.4, mlen: 1.45, mFace: 1, sfx: 'crash', mfx: 'crash',
+    s: cone,
+    m: () => MG(cg(T(Box(2.2, 1, 4), 0, .9, 0), '#2f7cff'), cg(T(Box(1.9, .8, 2.2), 0, 1.75, -.2), '#bfe3ff'), ...[[-1, 1.3], [1, 1.3], [-1, -1.3], [1, -1.3]].map(([x, z]) => cg(T(Cyl(.45, .45, .35, 10), x * 1.05, .45, z, 0, 0, Math.PI / 2), '#222'))) },
+  candy:   { sr: 2.25, mr: 2.9, sfx: 'boing', mfx: 'boing',
+    s: () => MG(cg(T(new THREE.SphereGeometry(1.2, 14, 8, 0, TAU, 0, Math.PI / 2), 0, 0, 0, 0, 0, 0, 1, 1.25, 1), '#ff5f8a'), cg(T(Sph(.28, 8, 6), 0, 1.55, 0), '#ffffff')),
+    m: () => ballG('#ff9ad5', '#ffffff') },
+  space:   { sr: 2.2, mr: 2.9, sfx: 'zap', mfx: 'boing',
+    s: () => MG(cg(T(new THREE.OctahedronGeometry(.95, 0), 0, 1.15, 0, 0, 0, 0, 1, 1.65, 1), '#28f0ff'), cg(T(new THREE.OctahedronGeometry(.55, 0), .8, .65, 0, 0, 0, .5, 1, 1.5, 1), '#ff4fd8')),
+    m: () => MG(cg(T(new THREE.DodecahedronGeometry(1.85, 0), 0, 1.85, 0), '#8a84a3'), cg(T(Sph(.5, 6, 4), 1, 2.65, 1.2), '#6b6585')) },
+  school:  { sr: 2.0, mr: 2.9, sfx: 'crash', mfx: 'boing',
+    s: cone,
+    m: () => MG(cg(T(Sph(1.85, 16, 12), 0, 1.85, 0), '#ffffff'), ...[[0, 1], [1, 0], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => cg(T(Cyl(.55, .55, .1, 5), a * 1.25, 1.85 + b * 1.25, a || b ? 0 : 1.8, Math.PI / 2, 0, 0), '#222'))) },
+  beach:   { sr: 2.25, mr: 2.75, mFace: 1, sfx: 'boing', mfx: 'boing',
+    s: () => MG(cg(T(Cyl(1.1, 1.35, 1.2, 8), 0, .6, 0), '#f5d28c'), cg(T(Cyl(.5, .55, .8, 8), 0, 1.4, 0), '#f5d28c'), cg(T(Cone(.62, .75, 8), 0, 2.1, 0), '#ff5f6d')),
+    m: () => MG(cg(T(Sph(1.5, 14, 10), 0, 1.1, 0, 0, 0, 0, 1.3, .72, 1), '#ff4d4d'), cg(T(Sph(.55, 10, 8), -1.6, 1.5, .8), '#ff6b6b'), cg(T(Sph(.55, 10, 8), 1.6, 1.5, .8), '#ff6b6b'), cg(T(Sph(.25, 8, 6), -.55, 2.0, .6), '#fff'), cg(T(Sph(.25, 8, 6), .55, 2.0, .6), '#fff'), cg(T(Sph(.13, 6, 4), -.55, 2.05, .82), '#111'), cg(T(Sph(.13, 6, 4), .55, 2.05, .82), '#111')) },
+  volcano: { sr: 2.25, mr: 2.9, sfx: 'fire', mfx: 'fire',
+    s: () => MG(cg(T(Cone(1.15, 2.2, 6), 0, 1.1, 0), '#3b2429'), cg(T(Cone(.65, 1.6, 6), .7, .8, .3, 0, 0, -.3), '#ff5a1f'), cg(T(Sph(.45, 8, 6), 0, 1.9, 0), '#ffd23f')),
+    m: () => ballG('#ff5a1f', '#ffd23f') },
+  ocean:   { sr: 2.25, mr: 2.8, mFace: 1, sfx: 'boing', mfx: 'boing',
+    s: () => MG(cg(T(Sph(1.25, 14, 8), 0, .55, 0, 0, 0, 0, 1.2, .6, 1), '#f472b6'), cg(T(Sph(.55, 12, 10), 0, 1.1, 0), '#fff9e6')),
+    m: () => MG(cg(T(new THREE.SphereGeometry(1.65, 14, 10, 0, TAU, 0, Math.PI * .6), 0, 1.6, 0), '#f472b6'), ...[-.8, -.25, .25, .8].map(x => cg(T(Cyl(.16, .1, 1.6, 6), x, .9, 0), '#fbcfe8')), cg(T(Sph(.2, 8, 6), -.5, 2.1, 1.35), '#111'), cg(T(Sph(.2, 8, 6), .5, 2.1, 1.35), '#111')) },
+  sakura:  { sr: 2.15, mr: 2.85, sfx: 'crash', mfx: 'boing',
+    s: () => MG(cg(T(Box(1.2, .4, 1.2), 0, .2, 0), '#94a3b8'), cg(T(Cyl(.35, .45, 1.1, 8), 0, .9, 0), '#cbd5e1'), cg(T(Box(1.1, .75, 1.1), 0, 1.75, 0), '#fef08a'), cg(T(Cone(1.15, .75, 4), 0, 2.45, 0, 0, Math.PI / 4), '#64748b')),
+    m: () => ballG('#ffb3d9', '#7be05c') },
+  park:    { sr: 2.15, mr: 2.5, mlen: 1.35, mFace: 1, sfx: 'boing', mfx: 'boing',
+    s: () => MG(cg(T(Cyl(.75, .95, 1.3, 10), 0, .65, 0), '#ff4fd8'), cg(T(new THREE.OctahedronGeometry(.85, 0), 0, 1.95, 0), '#ffe14d')),
+    m: () => MG(cg(T(Sph(1.5, 14, 10), 0, .85, 0, 0, 0, 0, .95, .62, 1.35), '#ff4fd8'), cg(T(new THREE.TorusGeometry(1.55, .28, 8, 16), 0, .55, 0, Math.PI / 2, 0, 0, .95, 1.35, 1), '#28f0ff'), cg(T(Sph(.65, 10, 8), 0, 1.45, -.1), '#ffe14d')) },
 };
 
 /* ---------------- 맵마다 꾸미기 ---------------- */
@@ -758,52 +936,335 @@ const THEMES = {
     inst(sc, tree('#2e9e4f', '#3dbb5e'), scatter(tr, R, 120 * q, DM + 2, 110).filter(p => !(Math.abs(p.x) < 90 && p.z > 130)).map(p => ({ ...p, s: .8 + R() * .8 })));
     inst(sc, mount('#6f8fa8', '#ffffff'), ring(tr, R, 14, 200, 320).map(p => ({ ...p, s: 90 + R() * 60 })));
   },
+  beach(sc, tr, R, q, DM) {
+    // 모래섬 & 야자수 & 파라솔 & 요트 & 등대!
+    inst(sc, cg(T(Sph(1, 14, 8), 0, -.2, 0, 0, 0, 0, 1, .16, 1), '#ffe082'), scatter(tr, R, 24, DM + 2, 110).map(p => ({ ...p, s: 14 + R() * 22 })));
+    const leaves = []; for (let k = 0; k < 7; k++) { const lf = Box(.9, .12, 3.5); lf.translate(0, 0, 1.7); leaves.push(cg(T(lf, 0, 0, 0, .28, k / 7 * TAU, 0), '#28b463')); }
+    const palm = MG([0, 1, 2, 3, 4].map(k => cg(T(Cyl(.32, .38, 1.5, 6), k * .18, .75 + k * 1.45, 0, 0, 0, -.12), k % 2 ? '#a87442' : '#8f5f32')), leaves.map(g => T(g, .9, 7.4, 0)), cg(T(Sph(.36, 6, 4), .9, 7.1, .3), '#6e3f19'));
+    inst(sc, palm, scatter(tr, R, 65 * q, DM, 80).map(p => ({ ...p, s: .85 + R() * .6 })));
+    ['#ff5f6d', '#3fa9ff', '#ffd23f', '#a855f7'].forEach(c => {
+      const umb = MG(cg(T(Cyl(.14, .14, 4.4, 6), 0, 2.2, 0), '#fff'), cg(T(Cone(2.8, 1.1, 10), 0, 4.5, 0), c), cg(T(Cone(2.85, .5, 10), 0, 4.25, 0), '#fff'));
+      inst(sc, umb, scatter(tr, R, 12 * q, DM - 1, 45).map(p => ({ ...p, s: .8 + R() * .4 })));
+    });
+    const boat = MG(cg(T(Box(3.4, 1.2, 7.5), 0, .6, 0), '#ffffff'), cg(T(Box(3.5, .45, 7.6), 0, .95, 0), '#ff4d6d'), cg(T(Cyl(.16, .16, 8, 6), 0, 4.6, 0), '#8b5a2b'), cg(T(Cone(2.6, 6.2, 3), 0, 5.2, .4), '#fff5c0'));
+    inst(sc, boat, ring(tr, R, 12, 35, 190).map(p => ({ ...p, s: 1.5 + R() * 1.2 })));
+    const lh = MG(cg(T(Cyl(2.2, 3.2, 18, 10), 0, 9, 0), '#ffffff'), cg(T(Cyl(2.5, 2.8, 4.5, 10), 0, 7, 0), '#ff4d6d'), cg(T(Cyl(2.3, 2.5, 4, 10), 0, 14, 0), '#ff4d6d'), cg(T(Cyl(2.5, 2.5, 2.6, 10), 0, 19.2, 0), '#fff394'), cg(T(Cone(3, 3.2, 10), 0, 22, 0), '#ff4d6d'));
+    inst(sc, lh, ring(tr, R, 2, 110, 170).map(p => ({ ...p, s: 1.8 })));
+    inst(sc, cg(T(Sph(1, 12, 8), 0, 0, 0, 0, 0, 0, 1, .35, 1), '#48c774'), ring(tr, R, 10, 140, 260).map(p => ({ ...p, s: 45 + R() * 40 })));
+  },
+  volcano(sc, tr, R, q, DM) {
+    // 거대 화산 + 현무암 기둥 + 용암 바위 + 불꽃 결정!
+    const volc = MG(cg(T(Cone(1, 1.1, 10), 0, .55, 0), '#3b2429'), cg(T(Cyl(.24, .32, .22, 10), 0, 1.02, 0), '#ff5a1f'), cg(T(Sph(.22, 8, 6), 0, 1.12, 0), '#ffd23f'));
+    inst(sc, volc, ring(tr, R, 16, 110, 260).map(p => ({ ...p, s: 75 + R() * 75 })));
+    const pil = MG(cg(T(Cyl(1.4, 1.8, 12, 6), 0, 6, 0), '#382a2e'), cg(T(Cyl(.9, 1.1, 7, 6), 1.8, 3.5, .6), '#4a3538'));
+    inst(sc, pil, scatter(tr, R, 80 * q, DM, 95).map(p => ({ ...p, s: .7 + R() * 1.1 })));
+    const crys = MG(cg(T(Cone(1.1, 3.6, 5), 0, 1.8, 0), '#ff5a1f'), cg(T(Cone(.7, 2.4, 5), 1, 1.2, .4, 0, 0, -.3), '#ffd23f'));
+    inst(sc, crys, scatter(tr, R, 65 * q, DM - 2, 65).map(p => ({ ...p, s: .7 + R() * .9 })), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    inst(sc, cg(T(new THREE.DodecahedronGeometry(1.5, 0), 0, .7, 0), '#2d1f24'), scatter(tr, R, 60 * q, DM - 2, 80).map(p => ({ ...p, s: .8 + R() * 1.5 })));
+  },
+  ocean(sc, tr, R, q, DM) {
+    // 형형색색 산호초 + 해초 + 고대 기둥 + 보물상자!
+    ['#ff6b9d', '#ff9f43', '#a855f7', '#2dd4bf', '#fde047'].forEach(c => {
+      const coral = MG(cg(T(Cyl(.45, .65, 3.2, 7), 0, 1.6, 0), c), cg(T(Cyl(.32, .45, 2.6, 7), -1, 2.3, .2, 0, 0, .55), c), cg(T(Cyl(.32, .45, 2.8, 7), 1.1, 2.5, -.2, 0, 0, -.5), c), cg(T(Sph(.55, 8, 6), -1.7, 3.4, .2), c), cg(T(Sph(.55, 8, 6), 1.7, 3.7, -.2), c), cg(T(Sph(.6, 8, 6), 0, 3.3, 0), c));
+      inst(sc, coral, scatter(tr, R, 26 * q, DM - 1, 80).map(p => ({ ...p, s: .8 + R() * 1.2 })));
+    });
+    const kelp = MG([0, 1, 2, 3, 4].map(k => cg(T(Box(.6, 2.4, .18), Math.sin(k) * .35, 1.2 + k * 2.1, 0, 0, k * .4, Math.cos(k) * .15), k % 2 ? '#10b981' : '#34d399')));
+    inst(sc, kelp, scatter(tr, R, 90 * q, DM - 2, 75).map(p => ({ ...p, s: .7 + R() * 1.1 })));
+    const ruin = MG(cg(T(Box(2.8, 1, 2.8), 0, .5, 0), '#cbd5e1'), cg(T(Cyl(1.0, 1.15, 11, 10), 0, 6, 0), '#e2e8f0'), cg(T(Box(2.8, .9, 2.8), 0, 11.8, 0), '#cbd5e1'));
+    inst(sc, ruin, scatter(tr, R, 22 * q, DM + 3, 95).map(p => ({ ...p, s: .9 + R() * .9 })));
+    const chest = MG(cg(T(Box(2.6, 1.5, 1.8), 0, .75, 0), '#8b5a2b'), cg(T(Cyl(.9, .9, 2.6, 10), 0, 1.5, 0, 0, 0, Math.PI / 2), '#a06a38'), cg(T(Box(2.7, .28, 1.9), 0, 1.4, 0), '#ffd23f'));
+    inst(sc, chest, scatter(tr, R, 16 * q, DM - 1, 45).map(p => ({ ...p, s: .9 + R() * .4 })));
+    inst(sc, cg(T(Cone(1, 1.2, 8), 0, .6, 0), '#0c4a6e'), ring(tr, R, 18, 90, 240).map(p => ({ ...p, s: 55 + R() * 55 })));
+  },
+  sakura(sc, tr, R, q, DM) {
+    // 벚꽃나무 + 전통 정자 + 석등 + 봄꽃 언덕!
+    const skTree = (c1, c2) => MG(cg(T(Cyl(.4, .55, 3.2, 7), 0, 1.6, 0), '#6b4232'), cg(T(Sph(2.6, 10, 8), 0, 4.6, 0, 0, 0, 0, 1.2, .85, 1.1), c1), cg(T(Sph(2.0, 10, 8), 1.6, 4.2, .7), c2), cg(T(Sph(1.9, 10, 8), -1.5, 4.1, -.6), c2), cg(T(Sph(1.7, 10, 8), .2, 6.1, -.2), c1));
+    inst(sc, skTree('#ff9ec8', '#ffc4e1'), scatter(tr, R, 160 * q, DM, 85).map(p => ({ ...p, s: .85 + R() * .9 })));
+    inst(sc, skTree('#f472b6', '#fbcfe8'), scatter(tr, R, 60 * q, DM, 70).map(p => ({ ...p, s: .75 + R() * .7 })));
+    const pav = MG(cg(T(Box(7, 1.2, 7), 0, .6, 0), '#cbd5e1'), ...[[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].map(([x, z]) => cg(T(Cyl(.32, .36, 5, 8), x, 3.6, z), '#b91c1c')), cg(T(Cone(6.8, 3.4, 4), 0, 7.6, 0, 0, Math.PI / 4), '#334155'));
+    inst(sc, pav, scatter(tr, R, 12 * q, DM + 5, 85).map(p => ({ ...p, s: 1.0 + R() * .5 })));
+    ['#ff85c0', '#ffe14d', '#ffffff', '#c084fc'].forEach(c => inst(sc, cg(T(Sph(.35, 6, 4), 0, .35, 0), c), scatter(tr, R, 55 * q, DM - 3, 50)));
+    inst(sc, cg(T(Sph(1, 12, 8), 0, 0, 0, 0, 0, 0, 1, .42, 1), '#7ad05c'), ring(tr, R, 22, 10, 160).map(p => ({ ...p, s: 32 + R() * 40 })));
+    inst(sc, mount('#b497bd', '#ffe4f2'), ring(tr, R, 16, 170, 300).map(p => ({ ...p, s: 85 + R() * 65 })));
+  },
+  park(sc, tr, R, q, DM) {
+    // 밤하늘 별 + 거대 대관람차 + 서커스 텐트 + 열기구 + 네온 아치!
+    const n = Math.round(1400 * q), a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const u = Math.random() * TAU, v = Math.acos(Math.random()), r = 650 + Math.random() * 250; a[i * 3] = tr.bb.cx + r * Math.sin(v) * Math.cos(u); a[i * 3 + 1] = 40 + r * Math.cos(v) * .85; a[i * 3 + 2] = tr.bb.cz + r * Math.sin(v) * Math.sin(u); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    sc.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff7cc', size: 2.2, sizeAttenuation: false, fog: false })));
+    // 거대 대관람차
+    const fwParts = [cg(T(new THREE.TorusGeometry(32, 1.3, 8, 28), 0, 40, 0), '#ff4fd8'), cg(T(new THREE.TorusGeometry(24, .8, 6, 24), 0, 40, 0), '#28f0ff'), cg(T(Cyl(1.4, 2.2, 44, 6), -12, 20, 0, 0, 0, -.3), '#cbd5e1'), cg(T(Cyl(1.4, 2.2, 44, 6), 12, 20, 0, 0, 0, .3), '#cbd5e1')];
+    const gc = ['#ffe14d', '#28f0ff', '#ff5f6d', '#4ade80'];
+    for (let i = 0; i < 12; i++) { const ang = i * TAU / 12; fwParts.push(cg(T(Box(4.2, 4.2, 4.2), Math.cos(ang) * 32, 40 + Math.sin(ang) * 32, 0), gc[i % 4])); }
+    inst(sc, MG(fwParts), [{ x: tr.bb.cx, z: tr.bb.cz, r: .2, s: 1.15 }], new THREE.MeshBasicMaterial({ vertexColors: true }));
+    // 서커스 텐트
+    ['#ff4d6d', '#3a86ff', '#a855f7'].forEach(c => {
+      const tent = MG(cg(T(Cyl(6, 6.4, 5, 10), 0, 2.5, 0), '#ffffff'), cg(T(Cone(7, 6.5, 10), 0, 8.2, 0), c), cg(T(Cyl(.2, .2, 3, 6), 0, 12.2, 0), '#ffe14d'));
+      inst(sc, tent, scatter(tr, R, 10 * q, DM + 6, 95).map(p => ({ ...p, s: 1.0 + R() * .6 })));
+    });
+    // 하늘 열기구
+    ['#ff5f6d', '#28f0ff', '#ffe14d', '#c084fc'].forEach(c => {
+      const bal = MG(cg(T(Sph(5.5, 12, 10), 0, 7, 0, 0, 0, 0, 1, 1.18, 1), c), cg(T(Box(2.2, 2, 2.2), 0, 0, 0), '#b45309'));
+      inst(sc, bal, ring(tr, R, 4, -30, 160).map(p => ({ ...p, y: 42 + R() * 45, s: 1.1 + R() * .8 })), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    });
+    // 트랙 위 빛나는 네온 아치
+    const S = tr.S, N = tr.N, arches = [];
+    for (let i = 35; i < N - 25; i += 85) arches.push({ x: S[i].x, y: S[i].y, z: S[i].z, r: Math.atan2(S[i].tx, S[i].tz), s: 1 });
+    inst(sc, T(new THREE.TorusGeometry(tr.W / 2 + tr.R + 1, .55, 6, 28, Math.PI), 0, 0, 0), arches, new THREE.MeshBasicMaterial({ color: '#ffe14d' }));
+  },
 };
 
 /* ==========================================================
-   카트 + 동물 모양
+   카트 + 귀여운 치비 동물 캐릭터 (머리 + 몸체 분리로 생동감 있게!)
    ========================================================== */
 const KG = {};
-function animal(k, add) {
-  const H = [0, 1.78, .05], h = (x, y, z) => [H[0] + x, H[1] + y, H[2] + z];
-  const S = (r, c, p, sc = [1, 1, 1], seg = 9) => add(T(Sph(r, seg, Math.max(6, seg - 2)), ...p, 0, 0, 0, ...sc), c);
-  const eyes = (c = '#111', y = .08, z = .55, dx = .22) => { S(.085, c, h(-dx, y, z), [1, 1, 1], 7); S(.085, c, h(dx, y, z), [1, 1, 1], 7); S(.03, '#fff', h(-dx + .03, y + .04, z + .07), [1, 1, 1], 6); S(.03, '#fff', h(dx + .03, y + .04, z + .07), [1, 1, 1], 6); };
-  const cheeks = (c = '#ff9db0') => { S(.1, c, h(-.38, -.1, .46), [1, .7, .5], 8); S(.1, c, h(.38, -.1, .46), [1, .7, .5], 8); };
-  const nose = (c = '#222', y = -.05, z = .62) => S(.07, c, h(0, y, z), [1.3, 1, 1], 8);
-  const pointy = (c, ci, dx = .36, y = .5, hh = .42) => { for (const s of [-1, 1]) { add(T(Cone(.2, hh, 4), ...h(s * dx, y, 0), 0, 0, s * -.25), c); add(T(Cone(.11, hh * .6, 4), ...h(s * dx, y - .04, .07), 0, 0, s * -.25), ci); } };
-  const round = (c, ci, dx = .42, y = .48, r = .19) => { for (const s of [-1, 1]) { S(r, c, h(s * dx, y, 0), [1, 1, .6], 10); if (ci) S(r * .55, ci, h(s * dx, y, .08), [1, 1, .5], 8); } };
-  const head = (c, sc = [1, .95, .95]) => S(.62, c, H, sc, 13);
+function animalHead(k, add) {
+  // 머리 피벗(목) 기준 (0, 0, 0) → 중심은 (0, .38, .05)
+  const H = [0, .38, .05], h = (x, y, z) => [H[0] + x, H[1] + y, H[2] + z];
+  const S = (r, c, p, sc = [1, 1, 1], seg = 16) => add(T(Sph(r, seg, Math.max(10, seg - 3)), ...p, 0, 0, 0, ...sc), c);
+  const eyes = (c = '#1d172a', y = -.01, z = .58, dx = .23, r = .115) => {
+    for (const s of [-1, 1]) {
+      S(r, c, h(s * dx, y, z), [1, 1.08, .75], 12);
+      S(r * .38, '#ffffff', h(s * dx - .035, y + .045, z + .075), [1, 1, .6], 8);
+      S(r * .18, '#ffffff', h(s * dx + .038, y - .032, z + .072), [1, 1, .6], 7);
+    }
+  };
+  const cheeks = (c = '#ff8fab', y = -.14, z = .5) => {
+    S(.13, c, h(-.41, y, z), [1.15, .7, .45], 10);
+    S(.13, c, h(.41, y, z), [1.15, .7, .45], 10);
+  };
+  const nose = (c = '#2b202e', y = -.09, z = .66, r = .065) => S(r, c, h(0, y, z), [1.3, .95, .85], 10);
+  const smile = (c = '#2b202e', y = -.18, z = .61) => add(T(new THREE.TorusGeometry(.095, .022, 6, 14, Math.PI), ...h(0, y, z), 0, 0, Math.PI), c);
+  const plushEar = (c, ci, dx = .38, y = .52, hh = .44, tilt = .28) => {
+    for (const s of [-1, 1]) {
+      add(T(Cone(.23, hh, 14), ...h(s * dx, y, -.02), 0, 0, s * -tilt), c);
+      S(.09, c, h(s * (dx + Math.sin(tilt) * hh * .44), y + Math.cos(tilt) * hh * .44, -.02), [1, 1, .8], 10);
+      add(T(Cone(.13, hh * .64, 12), ...h(s * dx, y - .03, .08), 0, 0, s * -tilt), ci);
+    }
+  };
+  const roundEar = (c, ci, dx = .46, y = .5, r = .22) => {
+    for (const s of [-1, 1]) {
+      S(r, c, h(s * dx, y, -.02), [1, 1, .62], 14);
+      if (ci) S(r * .56, ci, h(s * dx, y, .08), [1, 1, .5], 10);
+    }
+  };
+  const head = (c, sc = [1.08, .94, .96]) => S(.66, c, H, sc, 18);
+  const bow = (c1, c2, p, rz = 0) => {
+    for (const s of [-1, 1]) add(T(Sph(.15, 10, 8), p[0] + s * .14, p[1], p[2], 0, 0, rz + s * .25, 1.2, .85, .6), c1);
+    S(.08, c2, p, [1, 1, .8], 10);
+  };
   switch (k) {
-    case 'panda': head('#ffffff'); round('#222', null); S(.17, '#222', h(-.22, .06, .5), [1, 1.25, .5]); S(.17, '#222', h(.22, .06, .5), [1, 1.25, .5]); eyes('#fff', .08, .6); nose(); cheeks(); return '#ffffff';
-    case 'cat': head('#f6b04a'); pointy('#f6b04a', '#ffb3c1'); eyes(); nose('#ff7a9a'); S(.2, '#fff3e0', h(0, -.14, .5), [1.3, .8, .6]); cheeks(); return '#f6b04a';
-    case 'dog': head('#c98a4b'); for (const s of [-1, 1]) S(.22, '#7a4a25', h(s * .58, .05, 0), [.7, 1.5, 1]); S(.26, '#fff3e0', h(0, -.15, .5), [1.2, .85, .8]); eyes(); nose('#222', -.06, .72); cheeks(); return '#c98a4b';
-    case 'lion': S(.88, '#c0662a', h(0, 0, -.12), [1, 1, .65], 14); head('#ffc24a'); round('#ffc24a', '#c0662a', .4, .5, .16); S(.22, '#fff3e0', h(0, -.15, .5), [1.3, .8, .6]); eyes(); nose('#7a3b1a'); cheeks(); return '#ffc24a';
-    case 'tiger': head('#ff9a2e'); round('#ff9a2e', '#222', .42, .48, .17); for (const x of [-.18, 0, .18]) add(T(Box(.07, .26, .1), ...h(x, .42, .5), -.5), '#222'); for (const s of [-1, 1]) add(T(Box(.25, .06, .1), ...h(s * .55, .05, .25), 0, s * .9), '#222'); S(.24, '#fff', h(0, -.15, .5), [1.3, .8, .6]); eyes(); nose('#ff6b8a'); cheeks(); return '#ff9a2e';
-    case 'rabbit': head('#fdfdfd'); for (const s of [-1, 1]) { S(.16, '#fdfdfd', h(s * .22, .9, -.05), [1, 3.2, .7]); S(.09, '#ffb3c1', h(s * .22, .9, .05), [1, 3, .5], 8); } eyes(); nose('#ff7a9a'); cheeks(); return '#fdfdfd';
-    case 'bear': head('#9a6a3f'); round('#9a6a3f', '#6b4527'); S(.26, '#e9c9a0', h(0, -.15, .5), [1.2, .85, .7]); eyes(); nose('#222', -.06, .7); cheeks(); return '#9a6a3f';
-    case 'penguin': head('#25304a'); S(.52, '#ffffff', h(0, -.06, .2), [1, 1, .9], 14); eyes('#111', .1, .62); add(T(Cone(.13, .3, 6), ...h(0, -.08, .74), Math.PI / 2), '#ff9a1f'); cheeks(); return '#25304a';
-    case 'fox': head('#ff7a2e'); pointy('#ff7a2e', '#222', .36, .52, .5); S(.25, '#fff', h(0, -.16, .44), [1.3, .8, .9]); add(T(Cone(.16, .35, 8), ...h(0, -.1, .68), Math.PI / 2), '#fff'); nose('#222', -.1, .86); eyes('#111', .1); return '#ff7a2e';
-    case 'frog': head('#5cc94a', [1.1, .82, .95]); for (const s of [-1, 1]) { S(.2, '#5cc94a', h(s * .3, .42, .25)); S(.13, '#fff', h(s * .3, .46, .38), [1, 1, .6]); S(.07, '#111', h(s * .3, .46, .45)); } add(T(new THREE.TorusGeometry(.22, .035, 6, 12, Math.PI), ...h(0, -.1, .56), 0, 0, Math.PI), '#d23b5a'); cheeks('#ff9db0'); return '#5cc94a';
-    case 'pig': head('#ffaec9'); pointy('#ffaec9', '#ff8fb3', .36, .48, .3); add(T(Cyl(.2, .2, .16, 12), ...h(0, -.08, .62), Math.PI / 2), '#ff8fb3'); S(.04, '#a0405f', h(-.07, -.08, .71), [1, 1, 1], 6); S(.04, '#a0405f', h(.07, -.08, .71), [1, 1, 1], 6); eyes('#111', .14); cheeks('#ff7aa5'); return '#ffaec9';
-    case 'chick': head('#ffe14d'); add(T(Cone(.13, .3, 6), ...h(0, -.06, .72), Math.PI / 2), '#ff9a1f'); for (const a of [-.3, 0, .3]) S(.08, '#ffe14d', h(a * .4, .66, 0), [1, 2, 1], 8); eyes(); cheeks(); return '#ffe14d';
+    case 'panda':
+      head('#ffffff'); roundEar('#2a2535', null, .48, .5, .23);
+      S(.19, '#2a2535', h(-.23, 0, .54), [1, 1.22, .45], 12); S(.19, '#2a2535', h(.23, 0, .54), [1, 1.22, .45], 12);
+      eyes('#16131f', 0, .61, .23, .095); S(.05, '#fff', h(-.26, .04, .68), [1, 1, .6], 7); S(.05, '#fff', h(.2, .04, .68), [1, 1, .6], 7);
+      nose('#2a2535'); cheeks(); smile();
+      // 머리 위 귀여운 새싹 잎
+      add(T(Cyl(.025, .025, .24, 6), ...h(0, .68, 0), 0, 0, -.15), '#3bb54a');
+      add(T(Sph(.13, 10, 8), ...h(.11, .78, 0), 0, 0, .4, 1.4, .55, .6), '#5ce063');
+      add(T(Sph(.1, 10, 8), ...h(-.09, .75, .02), 0, 0, -.45, 1.3, .5, .6), '#7cf27c');
+      return { body: '#ffffff', belly: '#2a2535', tail: 'pom', tailC: '#2a2535', acc: 'collar', accC: '#ff5f7e' };
+    case 'cat':
+      head('#ffbe5c'); plushEar('#ffbe5c', '#ff9eb8', .39, .54, .44, .26);
+      S(.24, '#fff6e8', h(0, -.16, .54), [1.35, .82, .6], 12);
+      for (const x of [-.13, 0, .13]) add(T(Box(.055, .2, .08), ...h(x, .42, .46), -.55), '#d97828');
+      eyes(); nose('#ff6b8b'); cheeks(); smile();
+      return { body: '#ffbe5c', belly: '#fff6e8', tail: 'long', tailC: '#ffbe5c', acc: 'bell', accC: '#ff5470' };
+    case 'dog':
+      head('#e6a96b');
+      for (const s of [-1, 1]) add(T(Sph(.25, 12, 10), ...h(s * .64, -.04, -.02), 0, 0, s * .25, .72, 1.55, .85), '#a36437');
+      S(.29, '#fff7ea', h(0, -.15, .54), [1.28, .86, .75], 12);
+      eyes(); nose('#36231a', -.08, .73, .08); cheeks(); smile();
+      S(.07, '#ff6b8b', h(0, -.25, .63), [1, 1.2, .5], 8);
+      return { body: '#e6a96b', belly: '#fff7ea', tail: 'curl', tailC: '#e6a96b', acc: 'scarf', accC: '#ff4d6d' };
+    case 'lion':
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; S(.27, i % 2 ? '#e07430' : '#ea863e', h(Math.cos(a) * .64, Math.sin(a) * .6, -.08), [1, 1, .82], 12); }
+      head('#ffd166', [1, .92, .94]); roundEar('#ffd166', '#d66b28', .42, .46, .17);
+      S(.24, '#fff6df', h(0, -.16, .53), [1.3, .8, .65], 12);
+      eyes('#1d172a', 0, .57, .21, .11); nose('#8c3b18', -.08, .66, .07); cheeks(); smile();
+      return { body: '#ffd166', belly: '#fff6df', tail: 'tuft', tailC: '#ffd166', acc: 'mane', accC: '#e07430' };
+    case 'tiger':
+      head('#ffa336'); roundEar('#ffa336', '#2b2238', .45, .48, .2);
+      for (const x of [-.17, 0, .17]) add(T(Box(.065, .25, .1), ...h(x, .43, .46), -.55), '#2b2238');
+      for (const s of [-1, 1]) { add(T(Box(.24, .06, .08), ...h(s * .58, .02, .22), 0, s * .95), '#2b2238'); add(T(Box(.2, .055, .08), ...h(s * .56, -.12, .24), 0, s * .95), '#2b2238'); }
+      S(.27, '#fff9ee', h(0, -.16, .53), [1.32, .84, .65], 12);
+      eyes(); nose('#ff6b8b'); cheeks(); smile();
+      return { body: '#ffa336', belly: '#fff9ee', tail: 'long', tailC: '#ffa336', acc: 'scarf', accC: '#22c55e' };
+    case 'rabbit':
+      head('#ffffff');
+      // 왼쪽 귀는 쫑긋, 오른쪽 귀는 귀엽게 살짝 접힘!
+      add(T(Sph(.17, 12, 10), ...h(-.24, .92, -.04), -.08, 0, .16, 1, 2.8, .68), '#ffffff');
+      add(T(Sph(.1, 10, 8), ...h(-.24, .9, .05), -.08, 0, .16, 1, 2.4, .45), '#ffadc4');
+      add(T(Sph(.17, 12, 10), ...h(.26, .84, .02), .22, 0, -.36, 1, 2.5, .68), '#ffffff');
+      add(T(Sph(.1, 10, 8), ...h(.28, .82, .11), .22, 0, -.36, 1, 2.1, .45), '#ffadc4');
+      bow('#ff6b9d', '#ff3b7a', h(.02, .62, .22), .1);
+      eyes(); nose('#ff7aa5', -.09, .66, .055); cheeks(); smile();
+      return { body: '#ffffff', belly: '#fff0f5', tail: 'pom', tailC: '#ffffff', acc: 'collar', accC: '#ff6b9d' };
+    case 'bear':
+      head('#b57b4e'); roundEar('#b57b4e', '#f7d9b5', .48, .48, .22);
+      S(.28, '#f7d9b5', h(0, -.15, .54), [1.22, .88, .72], 12);
+      eyes(); nose('#36231a', -.07, .72, .07); cheeks(); smile();
+      return { body: '#b57b4e', belly: '#f7d9b5', tail: 'pom', tailC: '#b57b4e', acc: 'scarf', accC: '#e63946' };
+    case 'penguin':
+      head('#3a4c7a', [1.04, .98, .96]);
+      S(.56, '#ffffff', h(0, -.08, .18), [1.02, .94, .88], 16);
+      // 귀여운 빨간 털모자 + 하얀 방울 (뒤에서도 엄청 귀여움!)
+      add(T(new THREE.SphereGeometry(.64, 16, 10, 0, TAU, 0, Math.PI * .46), ...h(0, .12, -.02)), '#ff4d6d');
+      add(T(new THREE.TorusGeometry(.59, .1, 8, 20), ...h(0, .28, -.02), Math.PI / 2), '#ffffff');
+      S(.19, '#ffffff', h(0, .82, -.02), [1, 1, 1], 12);
+      eyes('#1d172a', -.02, .6, .22, .11);
+      add(T(Sph(.16, 10, 8), ...h(0, -.12, .68), 0, 0, 0, 1.25, .72, 1.3), '#ffa526');
+      cheeks('#ff8fab', -.14, .54);
+      return { body: '#3a4c7a', belly: '#ffffff', tail: 'nub', tailC: '#3a4c7a', acc: 'scarf', accC: '#ff4d6d' };
+    case 'fox':
+      head('#ff8438'); plushEar('#ff8438', '#fff5e8', .4, .56, .52, .25);
+      for (const s of [-1, 1]) S(.24, '#fff6eb', h(s * .44, -.16, .34), [1.1, .72, .85], 10);
+      S(.26, '#fff6eb', h(0, -.16, .54), [1.2, .75, .95], 12);
+      eyes(); nose('#2b2238', -.1, .76, .065); cheeks(); smile();
+      return { body: '#ff8438', belly: '#fff6eb', tail: 'fox', tailC: '#ff8438', acc: 'scarf', accC: '#38bdf8' };
+    case 'frog':
+      head('#7be05c', [1.14, .84, .96]);
+      for (const s of [-1, 1]) {
+        S(.23, '#7be05c', h(s * .33, .46, .2), [1, 1, .95], 14);
+        S(.15, '#ffffff', h(s * .33, .48, .35), [1, 1, .65], 12);
+        S(.095, '#1d172a', h(s * .33, .48, .43), [1, 1, .6], 10);
+        S(.038, '#ffffff', h(s * .33 - .03, .52, .48), [1, 1, .6], 7);
+      }
+      // 머리 위 미니 황금 왕관!
+      add(T(Cyl(.16, .13, .16, 6), ...h(0, .6, .04)), '#ffd23f');
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5; S(.05, '#ff5f7e', h(Math.cos(a) * .13, .7, .04 + Math.sin(a) * .13), [1, 1, 1], 7); }
+      add(T(new THREE.TorusGeometry(.24, .035, 6, 14, Math.PI), ...h(0, -.06, .57), 0, 0, Math.PI), '#d93860');
+      cheeks('#ff8fab', -.12, .52);
+      return { body: '#7be05c', belly: '#d9f99d', tail: 'none', tailC: '#7be05c', acc: 'collar', accC: '#ffd23f' };
+    case 'pig':
+      head('#ffb8d0');
+      for (const s of [-1, 1]) add(T(Sph(.22, 12, 10), ...h(s * .48, .44, .08), .35, 0, s * -.55, 1.1, .9, .45), '#ffa0c0');
+      // 귀 옆 귀여운 노란 꽃 핀!
+      S(.1, '#ffd23f', h(.46, .54, .22), [1, 1, .7], 10);
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5; S(.075, '#ffffff', h(.46 + Math.cos(a) * .12, .54 + Math.sin(a) * .12, .2), [1, 1, .6], 8); }
+      add(T(Cyl(.21, .21, .16, 14), ...h(0, -.1, .64), Math.PI / 2, 0, 0, 1.15, 1, .82), '#ff8fb6');
+      S(.042, '#9c3a5c', h(-.075, -.1, .73), [1, 1.2, .6], 7); S(.042, '#9c3a5c', h(.075, -.1, .73), [1, 1.2, .6], 7);
+      eyes('#1d172a', .06, .58, .24); cheeks('#ff7aa5', -.15, .52);
+      return { body: '#ffb8d0', belly: '#ffd6e5', tail: 'curl', tailC: '#ff8fb6', acc: 'collar', accC: '#7dd3fc' };
+    case 'chick':
+      head('#ffe45e', [1.06, .96, .96]);
+      // 귀여운 깨진 달걀 껍질 모자 + 삐죽 털
+      add(T(new THREE.SphereGeometry(.66, 16, 10, 0, TAU, 0, Math.PI * .38), ...h(0, .14, -.01)), '#fffdf5');
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8; add(T(Cone(.12, .22, 5), ...h(Math.cos(a) * .58, .3, Math.sin(a) * .56), Math.PI, 0, 0), '#fffdf5'); }
+      add(T(Sph(.15, 10, 8), ...h(0, -.1, .68), 0, 0, 0, 1.2, .75, 1.2), '#ff962e');
+      eyes('#1d172a', .01, .59); cheeks('#ff8fab', -.13, .53);
+      return { body: '#ffe45e', belly: '#fff6b8', tail: 'nub', tailC: '#ffe45e', acc: 'wings', accC: '#ffd23f' };
+    case 'hamster':
+      head('#f7b977', [1.14, .92, .96]); roundEar('#f7b977', '#ffb3c6', .46, .48, .17);
+      // 빵빵한 볼따구!
+      for (const s of [-1, 1]) S(.28, '#fff8ee', h(s * .38, -.16, .42), [1.05, .86, .85], 12);
+      S(.24, '#fff8ee', h(0, -.18, .54), [1.2, .85, .7], 12);
+      add(T(Box(.12, .24, .32), ...h(0, .54, -.12), .2), '#d98a42');
+      eyes(); nose('#ff7aa5', -.08, .66, .055); cheeks('#ff8fab', -.14, .56); smile();
+      return { body: '#f7b977', belly: '#fff8ee', tail: 'pom', tailC: '#fff8ee', acc: 'collar', accC: '#ff7aa5' };
+    case 'koala':
+      head('#a8b0c4', [1.06, .95, .95]);
+      roundEar('#a8b0c4', '#f4f6fc', .64, .18, .33);
+      add(T(Cyl(.025, .025, .24, 6), ...h(0, .68, 0), 0, 0, -.2), '#49b858');
+      add(T(Sph(.14, 10, 8), ...h(.12, .77, 0), 0, 0, .4, 1.4, .55, .6), '#5fd068');
+      eyes('#1d172a', .02, .57, .24, .105);
+      S(.12, '#3a3d4d', h(0, -.06, .66), [.85, 1.25, .75], 12);
+      cheeks(); smile('#2b2238', -.22, .58);
+      return { body: '#a8b0c4', belly: '#f0f3fa', tail: 'pom', tailC: '#a8b0c4', acc: 'collar', accC: '#60a5fa' };
+    case 'unicorn':
+      head('#ffffff', [1.05, .95, .98]); plushEar('#ffffff', '#ffb8dc', .38, .52, .38, .22);
+      add(T(Cone(.12, .48, 12), ...h(0, .74, .22), .22), '#ffd23f');
+      // 뒤통수까지 이어지는 파스텔 무지개 갈기! (뒤에서 볼 때 너무 예쁨!)
+      const mc = ['#ff85c0', '#6ee7ff', '#c084fc', '#fde047', '#6ee7b7'];
+      mc.forEach((c, i) => S(.18, c, h(0, .55 - i * .16, .16 - i * .22), [1.1, .95, 1], 10));
+      eyes('#241838', -.02, .6); cheeks('#ff9ad5'); smile();
+      return { body: '#ffffff', belly: '#fce7f3', tail: 'rainbow', tailC: '#ff85c0', acc: 'collar', accC: '#c084fc' };
+    case 'dino':
+      head('#7be0b4', [1.08, .94, 1.02]);
+      // 귀여운 파스텔 등뿔 (머리 위 → 뒤통수까지!)
+      ['#ff7b89', '#ffd23f', '#ff7b89', '#ffd23f'].forEach((c, i) => S(.14, c, h(0, .58 - i * .18, .12 - i * .24), [.85, 1.15, 1], 10));
+      S(.32, '#d8f9e4', h(0, -.18, .52), [1.25, .8, .7], 12);
+      eyes('#1d172a', .02, .6); cheeks('#ff8fab'); smile();
+      return { body: '#7be0b4', belly: '#d8f9e4', tail: 'dino', tailC: '#7be0b4', acc: 'collar', accC: '#ff7b89' };
   }
-  head('#ccc'); eyes(); return '#ccc';
+  head('#ccc'); eyes(); return { body: '#ccc', belly: '#fff', tail: 'pom', tailC: '#ccc', acc: '' };
 }
 function kartGeo(ch, col) {
   const key = ch + '|' + col; if (KG[key]) return KG[key];
-  const parts = [], add = (g, c) => parts.push(cg(g, c));
+  const bParts = [], hParts = [];
+  const addB = (g, c) => bParts.push(cg(g, c));
+  const addH = (g, c) => hParts.push(cg(g, c));
   const C = COLORS[col] || COLORS[0], ck = CHARS[ch] || CHARS[0];
-  add(T(Box(1.7, .42, 2.5), 0, .52, 0), C);
-  add(T(Box(1.25, .34, 1), 0, .5, 1.6), C);
-  add(T(Box(1.95, .16, .45), 0, .42, 2.05), '#2b2b33');
-  add(T(Box(1.2, .6, .28), 0, 1.0, -.6), '#2b2b33');
-  add(T(Box(2.0, .12, .5), 0, 1.25, -1.35), C);
-  for (const s of [-1, 1]) add(T(Box(.12, .5, .12), s * .6, .98, -1.3), '#2b2b33');
-  for (const [x, z] of [[-1, .9], [1, .9], [-1, -.85], [1, -.85]]) { add(T(Cyl(.42, .42, .42, 12), x, .42, z, 0, 0, Math.PI / 2), '#1d1d22'); add(T(Cyl(.2, .2, .44, 8), x, .42, z, 0, 0, Math.PI / 2), '#d9d9e0'); }
-  add(T(new THREE.TorusGeometry(.22, .05, 6, 12), 0, 1.05, .5, -1.0), '#222');
-  const bc = animal(ck.k, add);
-  add(T(Sph(.5, 12, 10), 0, 1.02, -.12, 0, 0, 0, 1, 1.05, .9), bc);
-  const g = MG(parts); KG[key] = g; return g;
+  const accent = col === 9 ? '#ff4d6d' : '#ffffff';
+
+  // 귀여운 둥글둥글 토이 카트 차체!
+  addB(T(Sph(1.0, 16, 12), 0, .56, .2, 0, 0, 0, 1.02, .42, 1.75), C);
+  addB(T(Box(1.66, .38, 2.2), 0, .54, -.05), C);
+  // 둥근 앞 범퍼 + 흰색 레이싱 스트라이프
+  addB(T(Cyl(.24, .24, 1.7, 12), 0, .44, 1.82, 0, 0, Math.PI / 2), '#313444');
+  for (const s of [-1, 1]) addB(T(Sph(.24, 10, 8), s * .85, .44, 1.82), '#313444');
+  addB(T(Box(.36, .08, 2.05), 0, .77, .65), accent);
+  // 귀여운 동글동글 헤드라이트 2개!
+  for (const s of [-1, 1]) {
+    addB(T(Cyl(.2, .22, .18, 14), s * .56, .74, 1.66, Math.PI / 2), '#313444');
+    addB(T(Sph(.17, 10, 8), s * .56, .74, 1.74, 0, 0, 0, 1, 1, .5), '#fff59d');
+  }
+  // 뒤쪽 테일라이트 + 귀염 둥근 머플러 2개
+  for (const s of [-1, 1]) {
+    addB(T(Sph(.14, 10, 8), s * .62, .72, -1.24, 0, 0, 0, 1.1, .9, .5), '#ff3b5c');
+    addB(T(Cyl(.16, .19, .55, 12), s * .46, .52, -1.42, Math.PI / 2), '#8b93a6');
+    addB(T(Cyl(.12, .12, .12, 10), s * .46, .52, -1.68, Math.PI / 2), '#262936');
+  }
+  // 둥근 시트 + 귀여운 스포일러 날개
+  addB(T(Sph(.64, 14, 10), 0, .98, -.58, 0, 0, 0, 1.05, .82, .38), '#313444');
+  addB(T(Cyl(.13, .13, 1.86, 12), 0, 1.24, -1.28, 0, 0, Math.PI / 2), C);
+  for (const s of [-1, 1]) {
+    addB(T(Box(.12, .48, .16), s * .58, .96, -1.25, -.15), '#313444');
+    addB(T(Box(.08, .32, .46), s * .94, 1.24, -1.26), accent);
+  }
+  // 통통한 둥근 타이어 + 하얀 휠캡 + 컬러 볼트
+  for (const [x, z] of [[-1.04, .92], [1.04, .92], [-1.06, -.85], [1.06, -.85]]) {
+    addB(T(Cyl(.44, .44, .46, 16), x, .44, z, 0, 0, Math.PI / 2), '#252630');
+    addB(T(Cyl(.24, .24, .49, 12), x, .44, z, 0, 0, Math.PI / 2), '#f5f6fa');
+    addB(T(Cyl(.11, .11, .51, 10), x, .44, z, 0, 0, Math.PI / 2), C);
+  }
+  // 핸들
+  addB(T(Cyl(.06, .06, .5, 8), 0, .9, .62, -.6), '#313444');
+  addB(T(new THREE.TorusGeometry(.24, .055, 8, 16), 0, 1.08, .48, -.95), '#252630');
+
+  // 드라이버 머리 + 통통한 몸통 + 핸들 잡은 작은 앞발 + 뒤에서 보이는 귀여운 꼬리!
+  const chInfo = animalHead(ck.k, addH);
+  addB(T(Sph(.52, 16, 12), 0, 1.04, -.08, 0, 0, 0, 1.04, 1.02, .94), chInfo.body);
+  addB(T(Sph(.36, 12, 10), 0, 1.02, .22, 0, 0, 0, .95, .95, .65), chInfo.belly);
+  // 핸들을 앙증맞게 잡은 양쪽 팔/앞발
+  for (const s of [-1, 1]) {
+    addB(T(Sph(.15, 10, 8), s * .34, 1.08, .24, 0, 0, 0, .9, .85, 1.3), chInfo.body);
+    addB(T(Sph(.13, 10, 8), s * .25, 1.08, .44), chInfo.body);
+  }
+  // 목도리 / 방울 / 날개 액세서리 (뒤에서도 보여요!)
+  if (chInfo.acc === 'scarf') {
+    addB(T(new THREE.TorusGeometry(.36, .1, 8, 16), 0, 1.42, -.05, Math.PI / 2), chInfo.accC);
+    addB(T(Box(.22, .12, .56), .16, 1.38, -.52, -.25, -.2), chInfo.accC);
+  } else if (chInfo.acc === 'bell') {
+    addB(T(new THREE.TorusGeometry(.36, .08, 8, 16), 0, 1.42, -.05, Math.PI / 2), chInfo.accC);
+    addB(T(Sph(.11, 10, 8), 0, 1.36, .34), '#ffd23f');
+  } else if (chInfo.acc === 'collar') {
+    addB(T(new THREE.TorusGeometry(.36, .075, 8, 16), 0, 1.42, -.05, Math.PI / 2), chInfo.accC);
+  } else if (chInfo.acc === 'wings') {
+    for (const s of [-1, 1]) addB(T(Sph(.22, 10, 8), s * .54, 1.04, -.12, 0, 0, s * -.4, .6, 1.15, .9), chInfo.accC);
+  }
+  // 뒤쪽에서 쏙 보이는 귀여운 동물 꼬리!
+  if (chInfo.tail === 'pom') addB(T(Sph(.24, 12, 10), 0, 1.0, -.86), chInfo.tailC);
+  else if (chInfo.tail === 'nub') addB(T(Sph(.18, 10, 8), 0, .98, -.82, 0, 0, 0, 1, .9, 1.3), chInfo.tailC);
+  else if (chInfo.tail === 'curl') addB(T(new THREE.TorusGeometry(.22, .1, 8, 14, Math.PI * 1.35), 0, 1.12, -.88, 0, Math.PI / 2, .4), chInfo.tailC);
+  else if (chInfo.tail === 'long') { addB(T(Cyl(.09, .11, .7, 10), 0, 1.15, -.95, -.65), chInfo.tailC); addB(T(Sph(.12, 10, 8), 0, 1.44, -1.16), '#fff6e8'); }
+  else if (chInfo.tail === 'tuft') { addB(T(Cyl(.07, .08, .65, 8), 0, 1.12, -.92, -.7), chInfo.tailC); addB(T(Sph(.18, 10, 8), 0, 1.38, -1.16), '#d66b28'); }
+  else if (chInfo.tail === 'fox') { addB(T(Sph(.3, 12, 10), 0, 1.14, -1.04, -.45, 0, 0, .85, .85, 1.55), '#ff8438'); addB(T(Sph(.22, 10, 8), 0, 1.28, -1.38), '#fff6eb'); }
+  else if (chInfo.tail === 'rainbow') { ['#ff85c0', '#6ee7ff', '#c084fc'].forEach((c, i) => addB(T(Sph(.2, 10, 8), (i - 1) * .12, 1.06 + (i % 2) * .08, -.92 - i * .1), c)); }
+  else if (chInfo.tail === 'dino') { addB(T(Cone(.26, .85, 10), 0, 1.02, -1.08, -Math.PI / 2 + .25), chInfo.tailC); addB(T(Sph(.1, 8, 6), 0, 1.2, -1.02), '#ff7b89'); addB(T(Sph(.08, 8, 6), 0, 1.18, -1.24), '#ffd23f'); }
+
+  const out = { body: MG(bParts), head: MG(hParts) }; KG[key] = out; return out;
 }
 let shadowTex = null, dizzyTex = null;
 function nameTag(name, col) {
@@ -813,37 +1274,65 @@ function nameTag(name, col) {
   x.fillStyle = COLORS[col] || '#fff'; x.beginPath(); x.arc((256 - w) / 2 + 20, 32, 9, 0, TAU); x.fill();
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 128 + 10, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(3.4, .85, 1); s.position.y = 3.2; s.renderOrder = 5; return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(3.4, .85, 1); s.position.y = 3.4; s.renderOrder = 5; return s;
 }
 function makeKartObj(sc, info, isMe) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const mesh = new THREE.Mesh(kartGeo(info.ch, info.col), vcMat()); mesh.userData.keep = 1; body.add(mesh);
+  const geo = kartGeo(info.ch, info.col);
+  const mesh = new THREE.Mesh(geo.body, vcMat()); mesh.userData.keep = 1; body.add(mesh);
+  const head = new THREE.Mesh(geo.head, vcMat()); head.userData.keep = 1; head.position.set(0, 1.46, -.04); body.add(head);
   if (!shadowTex) shadowTex = canvasTex(64, 64, (x, w) => { const gr = x.createRadialGradient(32, 32, 4, 32, 32, 30); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); });
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .09; g.add(sh);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .09; g.add(sh);
   const fm = new THREE.MeshBasicMaterial({ color: '#ffb020' }), flames = [];
-  for (const s of [-1, 1]) { const f = new THREE.Mesh(Cone(.28, 1.4, 8), fm); f.rotation.x = -Math.PI / 2; f.position.set(s * .5, .55, -1.9); f.visible = false; body.add(f); flames.push(f); }
+  for (const s of [-1, 1]) { const f = new THREE.Mesh(Cone(.28, 1.5, 8), fm); f.rotation.x = -Math.PI / 2; f.position.set(s * .46, .52, -2.1); f.visible = false; body.add(f); flames.push(f); }
   const spk = new THREE.MeshBasicMaterial({ color: '#4fc3ff' }), sparks = [];
-  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.OctahedronGeometry(.3, 0), spk); p.position.set(s * 1, .3, -1.2); p.visible = false; body.add(p); sparks.push(p); }
-  const shield = new THREE.Mesh(Sph(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: .28, depthWrite: false })); shield.position.y = 1.1; shield.visible = false; g.add(shield);
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.OctahedronGeometry(.32, 0), spk); p.position.set(s * 1.05, .32, -1.2); p.visible = false; body.add(p); sparks.push(p); }
+  const shield = new THREE.Mesh(Sph(2.3, 16, 12), new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: .28, depthWrite: false })); shield.position.y = 1.2; shield.visible = false; g.add(shield);
+  // 무지개 별 오라 링
+  const starMat = new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .6, depthWrite: false });
+  const starRing = new THREE.Mesh(new THREE.TorusGeometry(2.1, .16, 8, 24), starMat); starRing.rotation.x = Math.PI / 2; starRing.position.y = 1.0; starRing.visible = false; g.add(starRing);
+  // 얼음 블록 효과
+  const iceCube = new THREE.Mesh(Box(2.5, 2.5, 3.6), new THREE.MeshBasicMaterial({ color: '#9be7ff', transparent: true, opacity: .42, depthWrite: false })); iceCube.position.y = 1.3; iceCube.visible = false; body.add(iceCube);
+  // UFO 우주선 (1등 감속!)
+  const ufo = new THREE.Group(); ufo.position.y = 4.6; ufo.visible = false;
+  ufo.add(new THREE.Mesh(T(Cyl(1.4, 1.8, .38, 16), 0, 0, 0), new THREE.MeshLambertMaterial({ color: '#94a3b8' })));
+  ufo.add(new THREE.Mesh(T(Sph(.85, 14, 10), 0, .25, 0, 0, 0, 0, 1, .65, 1), new THREE.MeshBasicMaterial({ color: '#4ade80' })));
+  const beam = new THREE.Mesh(Cone(1.8, 3.8, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#5eead4', transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false }));
+  beam.position.y = -2.0; ufo.add(beam); g.add(ufo);
   if (!dizzyTex) dizzyTex = canvasTex(128, 128, x => { x.font = '96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('💫', 64, 70); });
-  const dizzy = new THREE.Sprite(new THREE.SpriteMaterial({ map: dizzyTex, transparent: true, depthWrite: false })); dizzy.scale.set(1.8, 1.8, 1); dizzy.position.y = 2.75; dizzy.visible = false; g.add(dizzy);
+  const dizzy = new THREE.Sprite(new THREE.SpriteMaterial({ map: dizzyTex, transparent: true, depthWrite: false })); dizzy.scale.set(1.9, 1.9, 1); dizzy.position.y = 3.0; dizzy.visible = false; g.add(dizzy);
   let tag = null; if (!isMe) { tag = nameTag(info.name, info.col); g.add(tag); }
   sc.add(g);
-  return { g, body, flames, sparks, spk, shield, tag, dizzy, spinA: 0 };
+  return { g, body, head, flames, sparks, spk, shield, starRing, starMat, iceCube, ufo, tag, dizzy, spinA: 0, curSc: 1 };
 }
 function poseKart(o, x, y, z, yaw, slope, st, dt) {
-  // st: {spin, boost, shield, small, drift, dDir, charge}
+  const now = performance.now();
   o.g.position.set(x, y, z);
-  if (st.spin) o.spinA += dt * 13; else if (o.spinA) { const tg = Math.ceil(o.spinA / TAU) * TAU; o.spinA += Math.min(tg - o.spinA, dt * 13); if (tg - o.spinA < .01) o.spinA = 0; }
+  if (st.spin) o.spinA += dt * 14; else if (o.spinA) { const tg = Math.ceil(o.spinA / TAU) * TAU; o.spinA += Math.min(tg - o.spinA, dt * 14); if (tg - o.spinA < .01) o.spinA = 0; }
   o.g.rotation.order = 'YXZ'; o.g.rotation.y = yaw + o.spinA + (st.drift ? st.dDir * -.38 : 0); o.g.rotation.x = -Math.atan(slope || 0);
-  o.body.rotation.z = st.stun ? Math.sin(performance.now() / 45) * .2 : st.drift ? st.dDir * .06 : 0;
-  o.body.position.y = st.stun ? Math.abs(Math.sin(performance.now() / 70)) * .35 : 0;
-  if (o.dizzy) { o.dizzy.visible = !!st.stun; if (st.stun) o.dizzy.material.rotation = performance.now() / 300; }
-  const sc = st.small ? .6 : 1; o.g.scale.setScalar(sc);
-  const fl = st.boost; o.flames.forEach(f => { f.visible = !!fl; if (fl) f.scale.setScalar(.8 + Math.random() * .5); });
+  o.body.rotation.z = st.stun ? Math.sin(now / 42) * .26 : st.drift ? st.dDir * .09 : (st.steer || 0) * -.06;
+  o.body.rotation.x = st.airY > .1 ? Math.sin(now / 65) * .24 : (st.boost ? -.06 : 0);
+  o.body.position.y = (st.airY || 0) + (st.stun ? Math.abs(Math.sin(now / 65)) * .38 : 0);
+  // 귀여운 머리 까딱까딱 & 코너 기울임 애니메이션!
+  if (o.head) {
+    const spd = Math.min(1, (st.v || 0) / MAX_V);
+    o.head.position.y = 1.46 + Math.sin(now / (st.boost || st.star ? 85 : 140)) * (.045 * spd + .015);
+    o.head.rotation.z = st.stun ? Math.sin(now / 48) * .35 : (st.drift ? -st.dDir * .24 : -(st.steer || 0) * .18);
+    o.head.rotation.y = st.drift ? -st.dDir * .26 : -(st.steer || 0) * .2;
+    o.head.rotation.x = st.boost || st.star ? -.14 : 0;
+  }
+  if (o.dizzy) { o.dizzy.visible = !!st.stun; if (st.stun) o.dizzy.material.rotation = now / 280; }
+  const targetSc = st.giant ? 1.68 : st.small ? .58 : 1;
+  o.curSc += (targetSc - o.curSc) * Math.min(1, dt * 8);
+  o.g.scale.setScalar(o.curSc);
+  const fl = st.boost || st.star || st.magnet;
+  o.flames.forEach(f => { f.visible = !!fl; if (fl) { f.scale.setScalar(.85 + Math.random() * .6); f.material.color.set(st.star ? `hsl(${(now / 3) % 360},100%,60%)` : st.magnet ? '#38bdf8' : '#ffb020'); } });
   const ch = st.drift ? st.charge : 0; o.sparks.forEach(p => { p.visible = ch > .7 && Math.random() > .3; p.rotation.y += .5; });
   if (ch > .7) o.spk.color.set(ch > 1.6 ? '#ff8a1f' : '#4fc3ff');
   o.shield.visible = !!st.shield;
+  if (o.starRing) { o.starRing.visible = !!st.star; if (st.star) { o.starRing.rotation.z = now / 180; o.starRing.position.y = 1.0 + Math.sin(now / 120) * .25; o.starMat.color.setHSL((now / 400) % 1, 1, .6); } }
+  if (o.iceCube) o.iceCube.visible = !!st.frozen;
+  if (o.ufo) { o.ufo.visible = !!st.ufo; if (st.ufo) { o.ufo.rotation.y = now / 250; o.ufo.position.y = 4.6 + Math.sin(now / 180) * .3; } }
 }
 
 /* ==========================================================
@@ -856,21 +1345,25 @@ function gridSlot(tr, slot) {
 }
 function newKart(tr, slot) {
   const g = gridSlot(tr, slot);
-  const k = { x: g.x, z: g.z, y: g.y, yaw: g.yaw, vx: 0, vz: 0, v: 0, steer: 0, idx: g.idx, prog: 0, d: 0, slope: 0, drift: 0, dDir: 0, charge: 0, boost: 0, spin: 0, shield: 0, small: 0, item: null, itemSpin: 0, triple: 0, wall: 0, wrong: 0, fin: null, skill: 1, padT: 0, stun: 0, yawV: 0, bumpCd: 0, obsCd: 0 };
+  const k = { x: g.x, z: g.z, y: g.y, yaw: g.yaw, vx: 0, vz: 0, v: 0, steer: 0, idx: g.idx, prog: 0, d: 0, slope: 0, drift: 0, dDir: 0, charge: 0, boost: 0, spin: 0, shield: 0, small: 0, star: 0, giant: 0, ufo: 0, magnet: 0, magTo: null, frozen: 0, airY: 0, airVy: 0, item: null, itemSpin: 0, triple: 0, wall: 0, wrong: 0, fin: null, skill: 1, padT: 0, stun: 0, yawV: 0, bumpCd: 0, obsCd: 0, lastObs: -1 };
   k.prog = g.idx - tr.N; locate(k, tr); return k;
 }
 function stepKart(k, inp, dt, tr, m) {
   locate(k, tr);
   const off = Math.abs(k.d) > tr.W / 2 + .4;
-  let target = MAX_V * k.skill * (k.cu || 1) * (k.small > 0 ? .62 : 1);
-  if (off && k.boost <= 0) target *= m.off;
+  const inv = k.star > 0 || k.giant > 0;
+  let target = MAX_V * k.skill * (k.cu || 1) * (k.small > 0 ? .62 : 1) * (k.ufo > 0 ? .68 : 1) * (k.frozen > 0 ? .65 : 1);
+  if (off && k.boost <= 0 && !inv) target *= m.off;
   if (inp.brake) target *= .3;
+  if (k.giant > 0) target = Math.max(target, MAX_V * 1.26);
+  if (k.star > 0) target = Math.max(target, MAX_V * 1.38);
+  if (k.magnet > 0) target = Math.max(target, MAX_V * 1.44);
   if (k.boost > 0) target = Math.max(target, MAX_V * BOOST_V);
   if (k.spin > 0) target = 0;
-  if (k.stun > 0) target *= .5;
-  const acc = k.v < target ? (k.boost > 0 ? 4 : 1.05) : (k.spin > 0 ? 2.6 : 1.8);
+  if (k.stun > 0 && !inv) target *= .48;
+  const acc = k.v < target ? (k.boost > 0 || k.star > 0 || k.magnet > 0 ? 4.4 : 1.12) : (k.spin > 0 ? 2.6 : 1.8);
   k.v += (target - k.v) * Math.min(1, acc * dt);
-  const want = k.spin > 0 ? 0 : inp.steer * (k.stun > 0 ? .25 : 1);
+  const want = k.spin > 0 ? 0 : inp.steer * (k.stun > 0 ? .3 : 1);
   k.steer += (want - k.steer) * Math.min(1, 9 * dt);
   if (inp.drift && !k.drift && Math.abs(inp.steer) > .3 && k.v > 12 && k.spin <= 0 && !(k.stun > 0)) { k.drift = 1; k.dDir = Math.sign(inp.steer); k.charge = 0; }
   if (k.drift && (!inp.drift || k.v < 8 || k.spin > 0)) { if (k.charge > .7 && k.spin <= 0) { k.boost = Math.max(k.boost, k.charge > 1.6 ? 1.1 : .6); k.mt = 1; } k.drift = 0; k.charge = 0; }
@@ -880,9 +1373,14 @@ function stepKart(k, inp, dt, tr, m) {
   const sf = Math.min(1, k.v / 9);
   k.yaw -= rate * sf * dt;
   if (k.yawV) { k.yaw += k.yawV * dt; k.yawV *= Math.exp(-2.6 * dt); if (Math.abs(k.yawV) < .05) k.yawV = 0; }
-  const grip = Math.min(1, (k.drift ? m.grip * .42 : m.grip) * (off ? .85 : 1) * (k.stun > 0 ? .16 : 1) * dt);   // 튕긴 뒤에는 미끄러져요
+  const grip = Math.min(1, (k.drift ? m.grip * .42 : m.grip) * (off && !inv ? .85 : 1) * (k.stun > 0 || k.frozen > 0 ? .18 : 1) * dt);
   k.vx += (Math.sin(k.yaw) * k.v - k.vx) * grip; k.vz += (Math.cos(k.yaw) * k.v - k.vz) * grip;
   k.x += k.vx * dt; k.z += k.vz * dt;
+  // 공중 점프/튕김 물리 (장애물·폭탄·미사일 맞았을 때 통통!)
+  if (k.airY > 0 || k.airVy > 0) {
+    k.airY += k.airVy * dt; k.airVy -= 28 * dt;
+    if (k.airY <= 0) { k.airY = 0; if (k.airVy < -5) { k.airVy = -k.airVy * .28; k.landed = 1; } else k.airVy = 0; }
+  }
   locate(k, tr);
   const lim = tr.W / 2 + tr.R - 1.05;
   if (Math.abs(k.d) > lim) {
@@ -894,13 +1392,15 @@ function stepKart(k, inp, dt, tr, m) {
     if (k.wall <= 0) { k.v *= .78; k.wall = .35; k.bumped = 1; }
   }
   k.wall -= dt; k.boost -= dt; k.spin -= dt; k.shield -= dt; k.small -= dt; k.stun -= dt; k.bumpCd -= dt; k.obsCd -= dt;
+  k.star -= dt; k.giant -= dt; k.ufo -= dt; k.magnet -= dt; k.frozen -= dt;
+  if (k.magnet <= 0) k.magTo = null;
   const s = tr.S[k.idx], along = k.vx * s.tx + k.vz * s.tz;
   k.wrong = along < -3 ? k.wrong + dt : 0;
-  for (const p of tr.pads) { let di = k.idx - p.idx; if (di > tr.N / 2) di -= tr.N; if (di < -tr.N / 2) di += tr.N; if (di >= -3 && di <= 3 && Math.abs(k.d - p.d) < 2.1) { if (k.padT <= 0) { k.boost = Math.max(k.boost, 1.1); k.padHit = 1; } k.padT = .5; } }
+  for (const p of tr.pads) { let di = k.idx - p.idx; if (di > tr.N / 2) di -= tr.N; if (di < -tr.N / 2) di += tr.N; if (di >= -3 && di <= 3 && Math.abs(k.d - p.d) < 2.3) { if (k.padT <= 0) { k.boost = Math.max(k.boost, 1.15); k.padHit = 1; } k.padT = .5; } }
   k.padT -= dt;
 }
 function dodge(k, tr) {   // 로봇: 앞에 있는 장애물을 피해 차선을 바꿔요
-  for (const o of tr.obs) { let di = o.idx - k.idx; if (di < -tr.N / 2) di += tr.N; if (di > tr.N / 2) di -= tr.N; if (di > 3 && di < 26 && Math.abs(o.d - k.lane) < 2.6) { k.lane = clamp(o.d + (o.d > 0 ? -3.6 : 3.6), -6, 6); break; } }
+  for (const o of tr.obs) { let di = o.idx - k.idx; if (di < -tr.N / 2) di += tr.N; if (di > tr.N / 2) di -= tr.N; if (di > 3 && di < 26 && Math.abs(o.d - k.lane) < 2.8) { k.lane = clamp(o.d + (o.d > 0 ? -3.8 : 3.8), -6, 6); break; } }
 }
 function aiInput(k, tr, lane) {
   const S = tr.S, N = tr.N, look = 7 + Math.floor(Math.max(0, k.v) * .45), s = S[(k.idx + look) % N];
@@ -944,11 +1444,21 @@ class RaceView {
     this.W = buildWorld(o.map, quality()); this.sc = this.W.sc;
     if (!this.items) this.W.boxMesh.visible = false;
     this.cam = new THREE.PerspectiveCamera(68, 1, .5, 2600);
-    this.objs = {}; this.remote = {}; this.bots = []; this.bananas = new Map(); this.balls = []; this.boxHide = [];
+    this.objs = {}; this.remote = {}; this.bots = []; this.bananas = new Map(); this.balls = []; this.missiles = []; this.bombs = []; this.waves = []; this.boxHide = [];
     this.inp = { l: 0, r: 0, d: 0 }; this.keys = {}; this.banSeq = 0;
     this.follow = null; this.overview = false; this.camYaw = 0;
     this.pr = maxPR(); this.ft = []; this.good = 0; this.lastSend = 0; this.lastSave = 0; this.lastHud = 0; this.lastFin = 0;
     this.lapShown = 1; this.cdLast = null; this.msgUntil = 0; this.dead = new Set(); this.musicOn = false; this.fastOn = false; this.finSeen = new Set(); this.lastCharge = 0;
+    // 가벼운 3D 파티클 풀 (단 1번의 드로우콜로 화려한 충돌/폭발/별빛 효과!)
+    this.pMax = 140; this.parts = Array.from({ length: this.pMax }, () => ({ life: 0, max: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, s: .3, c: '#fff' }));
+    this.pIdx = 0;
+    this.pMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.38, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' }), this.pMax);
+    this.pMesh.frustumCulled = false;
+    for (let i = 0; i < this.pMax; i++) { _o.position.set(0, -99, 0); _o.scale.setScalar(.001); _o.updateMatrix(); this.pMesh.setMatrixAt(i, _o.matrix); this.pMesh.setColorAt(i, new THREE.Color('#fff')); }
+    this.sc.add(this.pMesh);
+    // 자석 에너지 빔
+    this.magBeam = new THREE.Mesh(Cyl(.16, .16, 1, 8), new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: .72 }));
+    this.magBeam.visible = false; this.sc.add(this.magBeam);
     Music.stop();
     if (this.mode !== 'spect') {
       this.k = newKart(this.tr, Math.max(0, o.slot | 0));
@@ -957,7 +1467,7 @@ class RaceView {
     }
     if (this.mode === 'preview') {
       for (let i = 0; i < Math.min(BOT_NAMES.length, o.bots ?? 5); i++) {
-        const info = { name: BOT_NAMES[i], ch: Math.floor(Math.random() * CHARS.length), col: (i + 2) % COLORS.length };
+        const info = { name: BOT_NAMES[i], ch: (i * 3 + 1) % CHARS.length, col: (i + 2) % COLORS.length };
         const k = newKart(this.tr, i + 1); k.skill = .86 + Math.random() * .1; k.lane = (Math.random() - .5) * 6;
         this.bots.push({ pid: 'bot' + i, info, k, useAt: 0 }); this.objs['bot' + i] = makeKartObj(this.sc, info, false);
       }
@@ -968,6 +1478,39 @@ class RaceView {
     for (const pid in posLatest) this.onPos(pid, posLatest[pid]);
     fxLog.filter(f => f.rid === this.rid).forEach(f => this.onFx(f, true));
     this.running = true; this.last = performance.now(); requestAnimationFrame(() => this.loop());
+  }
+  burst(x, y, z, cols, count = 16, spd = 12, up = 9) {
+    for (let i = 0; i < count; i++) {
+      const p = this.parts[this.pIdx = (this.pIdx + 1) % this.pMax];
+      const a = Math.random() * TAU, r = (.35 + Math.random() * .85) * spd;
+      p.x = x + (Math.random() - .5) * .6; p.y = y + .6 + Math.random() * .6; p.z = z + (Math.random() - .5) * .6;
+      p.vx = Math.cos(a) * r; p.vy = up * (.45 + Math.random() * .85); p.vz = Math.sin(a) * r;
+      p.max = p.life = .45 + Math.random() * .4; p.s = .7 + Math.random() * .9;
+      p.c = cols[i % cols.length];
+      this.pMesh.setColorAt(this.pIdx, new THREE.Color(p.c));
+    }
+    if (this.pMesh.instanceColor) this.pMesh.instanceColor.needsUpdate = true;
+  }
+  updateParts(dt) {
+    let any = false;
+    for (let i = 0; i < this.pMax; i++) {
+      const p = this.parts[i];
+      if (p.life > 0) {
+        any = true; p.life -= dt; p.vy -= 22 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        const sc = Math.max(.001, (p.life / p.max) * p.s);
+        _o.position.set(p.x, p.y, p.z); _o.rotation.set(p.life * 7, p.life * 9, 0); _o.scale.setScalar(sc); _o.updateMatrix();
+        this.pMesh.setMatrixAt(i, _o.matrix);
+      } else if (p.life > -9) {
+        any = true; p.life = -10;
+        _o.position.set(0, -99, 0); _o.scale.setScalar(.001); _o.updateMatrix(); this.pMesh.setMatrixAt(i, _o.matrix);
+      }
+    }
+    if (any) this.pMesh.instanceMatrix.needsUpdate = true;
+  }
+  flashFx(cls, ms = 750) {
+    const el = $('#hFx'); if (!el) return;
+    el.className = 'fxov ' + cls; el.style.opacity = 1;
+    clearTimeout(this.fxT); this.fxT = setTimeout(() => { el.style.opacity = 0; }, ms);
   }
   destroy() {
     this.running = false; removeEventListener('resize', this.onResize); Engine.stop(); Music.stop();
@@ -990,9 +1533,10 @@ class RaceView {
     } else {
       h.innerHTML = `<div class="hrank tsh"><b id="hR">-</b><span id="hN"></span><div class="hlap" id="hL"></div><div class="htime" id="hT"></div><div class="htime" id="hX"></div></div>
         <canvas class="mini" id="mini" width="300" height="300"></canvas>
+        <div class="statusPill" id="hSt"></div>
         <div class="spd tsh" id="hS"></div><div class="msg tsh" id="hM"></div><div class="warn" id="hW">↩ 거꾸로 가고 있어요!</div>
         <div class="cd" id="hC"></div><div class="finov tsh" id="hF"><b>🏁 골인!</b><span id="hFr"></span></div>
-        <div class="ink" id="hInk"></div><div class="flash" id="hFl"></div>
+        <div class="ink" id="hInk"></div><div class="flash" id="hFl"></div><div class="fxov" id="hFx"></div>
         <div class="ctl" id="cL">◀</div><div class="ctl" id="cR">▶</div><div class="ctl" id="cD">🌀<small>드리프트·브레이크</small></div><div class="ctl" id="cI">·</div>
         <div class="pe" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px">${this.mode === 'preview' ? `<button class="sm" onclick="exitPreview()">✖ 미리 달리기 끝내기</button>` : ''}<button class="sm" id="hBgm" onclick="toggleBgm()">${Music.on ? '🎵' : '🔇'}</button></div>
         <div class="lockov" id="hLock"></div>`;
@@ -1037,14 +1581,47 @@ class RaceView {
       if (serverNow() - (f.at || 0) > 900) return;
       if (this.mode === 'spect') { Snd.crash(f.s); return; }
       const k = this.k; if (f.to !== me || !k || k.fin != null || k.bumpCd > 0) return;
-      k.bumpCd = .6; const J = (1 + BOUNCE) * f.s * .5 + 2.5; k.vx += f.nx * J; k.vz += f.nz * J;
+      if (k.star > 0) return;
+      k.bumpCd = .55; const J = (1 + BOUNCE) * f.s * .55 + (f.pow ? 12 : 3); k.vx += f.nx * J; k.vz += f.nz * J;
       if (k.shield > 0) { k.shield = 0; this.msg('🛡️ 방패 덕분에 버텼어요!'); Snd.block(); return; }
-      this.stunK(k, true, f.s * .85, `💥 쾅! ${nm(f.from)}와(과) 부딪혔어요`);
+      if (f.pow) k.airVy = Math.max(k.airVy, 11);
+      this.burst(k.x, k.y, k.z, ['#ffe14d', '#ff5f6d', '#ffffff'], 16, 12, 9);
+      this.stunK(k, true, f.s * (f.pow ? 1.25 : .9), f.pow ? `🌟 쾅! ${nm(f.from)}에게 날아갔어요!` : `💥 쾅! ${nm(f.from)}와(과) 부딪혔어요`);
     }
     else if (f.t === 'bal') {
-      const m = new THREE.Mesh(Sph(.55, 10, 8), new THREE.MeshLambertMaterial({ color: '#3fa9ff', emissive: '#103a6a' })); m.position.set(f.x, f.y, f.z); this.sc.add(m);
+      const m = new THREE.Mesh(Sph(.58, 12, 8), new THREE.MeshLambertMaterial({ color: '#3fa9ff', emissive: '#103a6a' })); m.position.set(f.x, f.y, f.z); this.sc.add(m);
       this.balls.push({ m, from: new THREE.Vector3(f.x, f.y, f.z), to: f.to, t: 0 });
       if (f.to === me) this.msg(`💧 ${nm(f.from)}의 물풍선이 날아와요!`, 1200); if (f.from === me) Snd.throw();
+    }
+    else if (f.t === 'mis') {
+      const m = new THREE.Group();
+      m.add(new THREE.Mesh(T(Cyl(.26, .26, 1.35, 10), 0, 0, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f8fafc' })));
+      m.add(new THREE.Mesh(T(Cone(.28, .55, 10), 0, 0, .92, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff3b5c' })));
+      m.add(new THREE.Mesh(T(Cone(.22, .6, 8), 0, 0, -.95, -Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb800' })));
+      m.position.set(f.x, f.y, f.z); this.sc.add(m);
+      this.missiles.push({ m, from: new THREE.Vector3(f.x, f.y, f.z), to: f.to, fromPid: f.from, t: 0 });
+      if (f.to === me) { this.msg(`🎯 경고! ${nm(f.from)}의 유도 미사일!`, 1500); this.flashFx('lock', 950); }
+      if (f.from === me || this.mode === 'spect') Snd.missile();
+    }
+    else if (f.t === 'bomb') {
+      const m = new THREE.Group();
+      m.add(new THREE.Mesh(Sph(.72, 12, 10), new THREE.MeshLambertMaterial({ color: '#1e293b', emissive: '#3b82f6' })));
+      m.add(new THREE.Mesh(T(Sph(.26, 8, 6), 0, .82, 0), new THREE.MeshBasicMaterial({ color: '#ffe14d' })));
+      m.position.set(f.x, f.y, f.z); this.sc.add(m);
+      this.bombs.push({ m, from: new THREE.Vector3(f.x, f.y, f.z), to: new THREE.Vector3(f.tx, f.ty, f.tz), fromPid: f.from, t: 0 });
+      if (f.from === me) Snd.throw();
+    }
+    else if (f.t === 'ufo') {
+      const applyUfo = (kk, isMe) => {
+        if (!kk || kk.fin != null) return;
+        if (kk.star > 0 || kk.giant > 0) { if (isMe) this.msg('🌟 무적 덕분에 UFO를 튕겨냈어요!'); return; }
+        if (kk.shield > 0) { kk.shield = 0; if (isMe) { this.msg('🛡️ 방패가 UFO를 막았어요!'); Snd.block(); } return; }
+        kk.ufo = 4.5;
+        if (isMe) { this.msg(`🛸 ${nm(f.from)}의 우주선! 속도가 느려져요!`, 2400); Snd.ufo(); }
+      };
+      if (f.to === me && this.k) applyUfo(this.k, true);
+      const bb = this.bots.find(b => b.pid === f.to); if (bb) applyUfo(bb.k, false);
+      if (this.mode === 'spect') { Snd.ufo(); this.msg(`🛸 ${nm(f.from)} → 1등 ${nm(f.to)}에게 우주선!`, 2000); }
     }
     else if (f.t === 'ink' || f.t === 'zap') {
       const ahead = k => k && k.fin == null && k.prog > f.prog;
@@ -1056,24 +1633,35 @@ class RaceView {
   }
   addBanana(id, x, y, z) {
     if (this.bananas.has(id)) return;
-    if (!this.banGeo) this.banGeo = MG(cg(T(new THREE.TorusGeometry(.55, .2, 6, 10, Math.PI * 1.1), 0, .55, 0, 0, 0, 2.6), '#ffd21f'), cg(T(Cyl(.06, .08, .25, 5), -.5, .25, 0), '#6b4a1e'));
+    if (!this.banGeo) this.banGeo = MG(cg(T(new THREE.TorusGeometry(.62, .22, 6, 10, Math.PI * 1.15), 0, .6, 0, 0, 0, 2.6), '#ffd21f'), cg(T(Cyl(.07, .09, .28, 5), -.55, .28, 0), '#6b4a1e'));
     const m = new THREE.Mesh(this.banGeo.clone(), vcMat()); m.position.set(x, y, z); m.rotation.y = Math.random() * TAU; this.sc.add(m); this.bananas.set(id, m);
   }
-  hitK(k, isMe, txt) {
+  hitK(k, isMe, txt, bigPop = 0) {
     if (!k || k.fin != null) return;
+    if (k.star > 0) { if (isMe) this.msg('🌟 무적 별 덕분에 끄떡없어요!'); return; }
     if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
-    k.spin = 1.25; k.drift = 0; k.charge = 0;
-    if (isMe) { txt.startsWith('🍌') ? Snd.slip() : Snd.splash(); this.msg(txt); try { navigator.vibrate && navigator.vibrate(160); } catch { } }
+    k.spin = bigPop ? 1.45 : 1.25; k.drift = 0; k.charge = 0;
+    if (bigPop) { k.airVy = Math.max(k.airVy, bigPop); k.v *= .45; }
+    this.burst(k.x, k.y, k.z, bigPop ? ['#ff5a1f', '#ffd23f', '#ffffff'] : ['#3fa9ff', '#bae6fd', '#ffffff'], bigPop ? 24 : 16, bigPop ? 16 : 11, bigPop ? 12 : 8);
+    if (isMe) {
+      bigPop ? Snd.boom() : (txt.startsWith('🍌') ? Snd.slip() : Snd.splash());
+      this.shake = Math.max(this.shake || 0, bigPop ? 1.5 : .7);
+      if (bigPop) this.flashFx('fire', 700);
+      this.msg(txt); try { navigator.vibrate && navigator.vibrate(bigPop ? 220 : 160); } catch { }
+    }
   }
   inkMe(from) {
+    if (this.k.star > 0) { this.msg('🌟 무적 별이 먹구름을 날렸어요!'); return; }
     if (this.k.shield > 0) { this.k.shield = 0; this.msg('🛡️ 방패가 먹구름을 막았어요!'); Snd.block(); return; }
     const e = $('#hInk'); if (!e) return; let h = ''; for (let i = 0; i < 9; i++) { const s = 18 + Math.random() * 26; h += `<i style="left:${Math.random() * 90 - 5}%;top:${Math.random() * 75}%;width:${s}vmin;height:${s}vmin"></i>`; }
     e.innerHTML = h; e.style.opacity = 1; clearTimeout(this.inkT); this.inkT = setTimeout(() => e.style.opacity = 0, 3200);
     this.msg(`☁️ ${esc(this.pinfo(from).name)}의 먹구름!`); Snd.ink();
   }
   zapK(k, isMe, from) {
+    if (k.star > 0) { if (isMe) this.msg('🌟 무적 별이 번개를 막았어요!'); return; }
     if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 번개를 막았어요!'); Snd.block(); } return; }
-    k.small = 3.2; k.spin = Math.max(k.spin, .6);
+    k.giant = 0; k.small = 3.5; k.spin = Math.max(k.spin, .75); k.airVy = Math.max(k.airVy, 7);
+    this.burst(k.x, k.y, k.z, ['#ffe14d', '#ffffff', '#38bdf8'], 18, 12, 9);
     if (isMe) this.msg(`⚡ ${esc(this.pinfo(from).name)}의 번개! 작아졌어요`);
   }
   ranks() {
@@ -1096,66 +1684,189 @@ class RaceView {
     if (!k || !k.item || k.itemSpin > 0 || k.spin > 0 || k.fin != null) return;
     const tR = this.tR || 0; if (tR < 0) return;
     const it = k.item, isMe = pid === me;
-    if (it === 'boost') { k.boost = Math.max(k.boost, 1.5); k.item = null; }
-    else if (it === 'triple') { k.boost = Math.max(k.boost, 1.15); k.triple = (k.triple || 3) - 1; if (k.triple <= 0) { k.item = null; k.triple = 0; } }
+    if (it === 'boost') { k.boost = Math.max(k.boost, 1.6); k.item = null; this.burst(k.x, k.y, k.z, ['#ff7a00', '#ffe14d'], 14, 10, 5); }
+    else if (it === 'triple') { k.boost = Math.max(k.boost, 1.2); k.triple = (k.triple || 3) - 1; this.burst(k.x, k.y, k.z, ['#ff4d6d', '#ffe14d'], 12, 10, 5); if (k.triple <= 0) { k.item = null; k.triple = 0; } }
+    else if (it === 'star') { k.star = 5.5; k.small = 0; k.ufo = 0; k.frozen = 0; k.stun = 0; k.spin = 0; k.item = null; this.burst(k.x, k.y, k.z, ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc'], 24, 14, 10); if (isMe) { this.msg('🌟 무지개 별 발동! 무적 질주!', 2000); Snd.star(); } }
+    else if (it === 'giant') { k.giant = 6.0; k.small = 0; k.ufo = 0; k.frozen = 0; k.item = null; this.burst(k.x, k.y, k.z, ['#ffd23f', '#ff7a1a', '#ffffff'], 20, 13, 9); if (isMe) { this.msg('👑 거대화! 모든 장애물을 박살내요!', 2000); Snd.giant(); } }
+    else if (it === 'magnet') {
+      const t = this.aheadOf(pid);
+      if (t) { k.magnet = 2.6; k.magTo = t; if (isMe) { this.msg(`🧲 ${esc(this.pinfo(t).name)}에게 자석 발사!`, 1800); Snd.magnet(); } }
+      else { k.boost = Math.max(k.boost, 1.4); if (isMe) { this.msg('🧲 앞에 친구가 없어 부스터로 변신!', 1600); Snd.boost(); } }
+      k.item = null;
+    }
     else if (it === 'banana') { this.emit({ t: 'ban', id: pid + '-' + (++this.banSeq) + '-' + Math.floor(Math.random() * 1e4), x: +(k.x - Math.sin(k.yaw) * 2.8).toFixed(2), y: +k.y.toFixed(2), z: +(k.z - Math.cos(k.yaw) * 2.8).toFixed(2) }); k.item = null; }
-    else if (it === 'shield') { k.shield = 9; k.item = null; }
+    else if (it === 'bomb') {
+      const s = this.tr.S[(k.idx + 20) % this.tr.N];
+      this.emit({ t: 'bomb', from: pid, x: +k.x.toFixed(2), y: +(k.y + 1.5).toFixed(2), z: +k.z.toFixed(2), tx: +(s.x + s.nx * clamp(k.d, -this.tr.W * .35, this.tr.W * .35)).toFixed(2), ty: +s.y.toFixed(2), tz: +(s.z + s.nz * clamp(k.d, -this.tr.W * .35, this.tr.W * .35)).toFixed(2) });
+      k.item = null; if (isMe) this.msg('💣 앞으로 물폭탄 투척!', 1200);
+    }
+    else if (it === 'shield') { k.shield = 9; k.item = null; if (isMe) this.msg('🛡️ 방패 켜짐!', 1400); }
     else if (it === 'balloon') { const t = this.aheadOf(pid); if (t) this.emit({ t: 'bal', from: pid, to: t, x: +k.x.toFixed(2), y: +(k.y + 1.6).toFixed(2), z: +k.z.toFixed(2) }); k.item = null; }
+    else if (it === 'missile') {
+      const t = this.aheadOf(pid) || (this.ranks().find(e => e.pid !== pid && e.fin == null) || {}).pid;
+      if (t) this.emit({ t: 'mis', from: pid, to: t, x: +k.x.toFixed(2), y: +(k.y + 1.3).toFixed(2), z: +k.z.toFixed(2) });
+      else { k.boost = Math.max(k.boost, 1.3); if (isMe) Snd.boost(); }
+      k.item = null;
+    }
+    else if (it === 'ufo') {
+      const lead = this.ranks().find(e => e.fin == null && e.pid !== pid);
+      if (lead) { this.emit({ t: 'ufo', from: pid, to: lead.pid }); if (isMe) { this.msg(`🛸 1등 ${esc(this.pinfo(lead.pid).name)}에게 우주선 발사!`, 1800); Snd.ufo(); } }
+      else { k.boost = Math.max(k.boost, 1.3); if (isMe) Snd.boost(); }
+      k.item = null;
+    }
     else if (it === 'ink' || it === 'zap') { this.emit({ t: it, from: pid, prog: Math.round(k.prog) }); k.item = null; }
     if (isMe) { if (it === 'boost' || it === 'triple') Snd.boost(); else if (it === 'banana') Snd.ban(); else if (it === 'shield') Snd.shield(); else if (it === 'ink') Snd.throw(); }
   }
 
   /* ---------- 매 프레임 ---------- */
   stepLocal(k, inp, dt, pid, isMe, now) {
-    const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) { stepKart(k, inp, dt / n, this.tr, this.m); this.collide(k, pid, isMe); }
-    if (isMe) { if (k.bumped) { k.bumped = 0; Snd.bump(); } if (k.padHit) { k.padHit = 0; Snd.boost(); } if (k.mt) { k.mt = 0; Snd.mt(); } }
-    k.bumped = k.padHit = k.mt = 0;
+    // 자석 끌어당김 가속!
+    if (k.magnet > 0 && k.magTo) {
+      const tp = this.posOf(k.magTo);
+      if (tp) {
+        const dx = tp[0] - k.x, dz = tp[2] - k.z, dist = Math.hypot(dx, dz);
+        if (dist > 3 && dist < 130) {
+          const want = Math.atan2(dx, dz);
+          k.yaw += angDiff(k.yaw, want) * Math.min(1, dt * 4.5);
+          k.vx += (dx / dist) * 24 * dt; k.vz += (dz / dist) * 24 * dt;
+        }
+      }
+    }
+    const n = Math.ceil(dt / .02); for (let i = 0; i < n; i++) { stepKart(k, inp, dt / n, this.tr, this.m); this.collide(k, pid, isMe, now); }
+    if (isMe) {
+      if (k.bumped) { k.bumped = 0; Snd.bump(); this.burst(k.x, k.y, k.z, ['#fff', '#ffd23f'], 8, 8, 5); }
+      if (k.padHit) { k.padHit = 0; Snd.boost(); this.burst(k.x, k.y, k.z, ['#ff7a00', '#ffe14d'], 14, 11, 7); }
+      if (k.mt) { k.mt = 0; Snd.mt(); this.burst(k.x, k.y, k.z, ['#4fc3ff', '#ff8a1f'], 12, 10, 5); }
+      if (k.landed) { k.landed = 0; Snd.bump(); this.burst(k.x, k.y, k.z, ['#e2e8f0', '#ffffff'], 8, 7, 4); }
+    }
+    k.bumped = k.padHit = k.mt = k.landed = 0;
+    if (k.star > 0 && Math.random() < dt * 26) this.burst(k.x, k.y + .2, k.z, ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc'], 2, 5, 5);
     if (this.items && k.fin == null) {
       const bp = this.W.boxPos;
       for (let i = 0; i < bp.length; i++) {
-        if (this.boxHide[i] > now) continue; const b = bp[i]; let di = Math.abs(k.idx - b.idx); if (di > this.tr.N / 2) di = this.tr.N - di; if (di > 4) continue;
-        const dx = k.x - b.x, dz = k.z - b.z; if (dx * dx + dz * dz < 2.5 * 2.5) { this.boxHide[i] = now + 2500; if (!k.item && k.itemSpin <= 0) { k.itemSpin = 1.0; if (isMe) Snd.item(); } }
+        if (this.boxHide[i] > now) continue; const b = bp[i]; let di = Math.abs(k.idx - b.idx); if (di > this.tr.N / 2) di = this.tr.N - di; if (di > 6) continue;
+        const dx = k.x - b.x, dz = k.z - b.z; if (dx * dx + dz * dz < 2.8 * 2.8) { this.boxHide[i] = now + 2500; this.burst(b.x, b.y, b.z, ['#ff5f6d', '#ffe14d', '#47e891', '#3fa9ff'], 12, 9, 7); if (!k.item && k.itemSpin <= 0) { k.itemSpin = .95; if (isMe) Snd.item(); } }
       }
       if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; if (isMe) Snd.ready(); } }
     }
-    for (const [id, b] of this.bananas) { const dx = k.x - b.position.x, dz = k.z - b.position.z; if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(k.y - b.position.y) < 2) { this.dead.add(id); this.sc.remove(b); this.bananas.delete(id); this.emit({ t: 'rm', id }); this.hitK(k, isMe, '🍌 바나나를 밟았어요!'); } }
+    for (const [id, b] of this.bananas) { const dx = k.x - b.position.x, dz = k.z - b.position.z; if (dx * dx + dz * dz < 1.85 * 1.85 && Math.abs(k.y - b.position.y) < 2.2) { this.dead.add(id); this.sc.remove(b); this.bananas.delete(id); this.emit({ t: 'rm', id }); this.hitK(k, isMe, '🍌 바나나를 밟았어요!'); } }
   }
-  /* ---------- 부딪히기: 장애물 · 다른 카트 → 튕겨 나가고 잠깐 비틀거려요 ---------- */
-  collide(k, pid, isMe) {
+  /* ---------- 부딪히기: 절대 그냥 지나가지 않는 정확한 충돌 + 적극적인 효과! ---------- */
+  collide(k, pid, isMe, now) {
     if (k.fin != null || !(this.tR > 0)) return;
-    const N = this.tr.N, near = idx => { let di = Math.abs(k.idx - idx); if (di > N / 2) di = N - di; return di < 7; };
-    for (const o of this.tr.obs) if (near(o.idx)) this.hitSolid(k, isMe, o.x, o.z, 0, 0, 1.9, '💥 쾅! 장애물에 튕겼어요');
-    for (const p of this.movNow || []) if (near(p.idx)) this.hitSolid(k, isMe, p.x, p.z, p.vx, p.vz, 2.6, '💥 데굴데굴! 튕겨 나갔어요');
+    const N = this.tr.N, OB = this.W.ob, near = idx => { let di = Math.abs(k.idx - idx); if (di > N / 2) di = N - di; return di < 18; };
+    const kScale = k.giant > 0 ? 1.35 : 1;
+    // 1) 고정 장애물 (길쭉한 통나무 등은 여러 구로 빈틈없이 검사!)
+    for (let oi = 0; oi < this.tr.obs.length; oi++) {
+      const o = this.tr.obs[oi];
+      if (!near(o.idx) || this.W.obsState[oi].smashed) continue;
+      const r = (OB.sr || 2.15) * kScale;
+      if (OB.slen) {
+        const cx = Math.cos(o.r), sz = -Math.sin(o.r);
+        for (const off of [-OB.slen, 0, OB.slen]) {
+          if (this.hitSolid(k, isMe, o.x + cx * off, o.z + sz * off, 0, 0, r, OB.sfx || 'crash', oi, now)) break;
+        }
+      } else {
+        this.hitSolid(k, isMe, o.x, o.z, 0, 0, r, OB.sfx || 'crash', oi, now);
+      }
+    }
+    // 2) 움직이는 장애물 (자동차·범퍼카는 앞뒤 길이까지 3구로 검사!)
+    for (let mi = 0; mi < (this.movNow || []).length; mi++) {
+      const p = this.movNow[mi]; if (!near(p.idx)) continue;
+      const r = (OB.mr || 2.8) * kScale;
+      if (OB.mlen) {
+        const fx = p.nx * p.dir, fz = p.nz * p.dir;
+        for (const off of [-OB.mlen, 0, OB.mlen]) {
+          if (this.hitSolid(k, isMe, p.x + fx * off, p.z + fz * off, p.vx, p.vz, r, OB.mfx || 'boing', -1, now)) break;
+        }
+      } else {
+        this.hitSolid(k, isMe, p.x, p.z, p.vx, p.vz, r, OB.mfx || 'boing', -1, now);
+      }
+    }
+    // 3) 다른 카트
     for (const o of this.others || []) if (o.pid !== pid) this.hitKart(k, pid, isMe, o);
   }
-  hitSolid(k, isMe, x, z, ovx, ovz, r, txt) {
-    const dx = k.x - x, dz = k.z - z, d2 = dx * dx + dz * dz; if (d2 > r * r) return;
-    const d = Math.sqrt(d2) || .01, nx = dx / d, nz = dz / d; k.x = x + nx * r; k.z = z + nz * r;
+  hitSolid(k, isMe, x, z, ovx, ovz, r, fx, oi, now) {
+    const dx = k.x - x, dz = k.z - z, d2 = dx * dx + dz * dz; if (d2 > r * r) return false;
+    // 무적 별 / 거대화 → 장애물을 통쾌하게 박살내며 통과!
+    if (k.star > 0 || k.giant > 0) {
+      if (oi >= 0) { this.W.obsState[oi].smashed = 1; this.W.obsState[oi].hitAt = now; }
+      this.burst(x, k.y, z, ['#ffe14d', '#ff5f6d', '#38bdf8', '#ffffff'], 20, 15, 11);
+      if (isMe && (k.obsCd <= 0 || k.lastObs !== oi)) { k.obsCd = .25; k.lastObs = oi; Snd.smash(); this.shake = .5; this.msg('💥 와장창! 장애물을 박살냈어요!', 1200); }
+      return true;
+    }
+    const d = Math.sqrt(d2) || .01, nx = dx / d, nz = dz / d;
+    k.x = x + nx * (r + .08); k.z = z + nz * (r + .08);
     const vn = (k.vx - ovx) * nx + (k.vz - ovz) * nz;
-    if (vn < 0) { k.vx -= (1 + BOUNCE) * vn * nx; k.vz -= (1 + BOUNCE) * vn * nz; }
-    const hard = Math.max(0, -vn) + Math.hypot(ovx, ovz) * .5;
-    if (k.obsCd > 0 || hard < 3) return; k.obsCd = .8;
-    if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패가 막아 줬어요!'); Snd.block(); } return; }
-    this.stunK(k, isMe, hard, txt);
+    const bounceMul = fx === 'boing' ? 1.85 : (1.15 + BOUNCE);
+    if (vn < 0) { k.vx -= bounceMul * vn * nx; k.vz -= bounceMul * vn * nz; }
+    else { k.vx += nx * (fx === 'boing' ? 16 : 9); k.vz += nz * (fx === 'boing' ? 16 : 9); }
+    // 고정 장애물도 맞으면 통통 흔들려요!
+    if (oi >= 0) this.W.obsState[oi].hitAt = now;
+    if (k.obsCd > 0 && k.lastObs === oi) return true;
+    k.obsCd = .38; k.lastObs = oi;
+    const hard = Math.max(10, Math.max(0, -vn) + Math.hypot(ovx, ovz) * .65 + Math.hypot(k.vx, k.vz) * .28);
+    if (k.shield > 0) {
+      k.shield = 0; this.burst(x, k.y, z, ['#7fd3ff', '#ffffff'], 16, 12, 8);
+      if (isMe) { this.msg('🛡️ 방패가 장애물을 막아 줬어요!'); Snd.block(); }
+      return true;
+    }
+    // 장애물 종류별 적극적인 효과!
+    if (fx === 'boing') {
+      k.airVy = Math.max(k.airVy, 11.5); k.spin = Math.max(k.spin, .85); k.drift = 0; k.charge = 0; k.v *= .68;
+      this.burst(k.x, k.y, k.z, ['#ff7ab8', '#ffe14d', '#38bdf8', '#ffffff'], 22, 15, 11);
+      if (isMe) { this.msg('🏀 통통! 튕겨 날아갔어요!', 1400); Snd.boing(); this.shake = 1.1; try { navigator.vibrate && navigator.vibrate(140); } catch { } }
+    } else if (fx === 'ice') {
+      k.frozen = 1.9; k.airVy = Math.max(k.airVy, 6.5);
+      this.burst(k.x, k.y, k.z, ['#bae6fd', '#38bdf8', '#ffffff'], 22, 14, 10);
+      if (isMe) { this.flashFx('ice', 1200); Snd.ice(); }
+      this.stunK(k, isMe, hard * 1.05, '🥶 꽁꽁! 얼음에 부딪혀 미끄러져요!');
+    } else if (fx === 'fire') {
+      k.airVy = Math.max(k.airVy, 13); k.spin = Math.max(k.spin, 1.05); k.drift = 0; k.charge = 0; k.v *= .52;
+      this.burst(k.x, k.y, k.z, ['#ff5a1f', '#ffd23f', '#ff3b5c'], 26, 16, 13);
+      if (isMe) { this.msg('🔥 앗 뜨거! 불꽃에 튕겨 올랐어요!', 1500); Snd.fire(); this.flashFx('fire', 850); this.shake = 1.35; try { navigator.vibrate && navigator.vibrate(180); } catch { } }
+    } else if (fx === 'zap') {
+      k.airVy = Math.max(k.airVy, 8); k.spin = Math.max(k.spin, .95); k.drift = 0; k.charge = 0; k.v *= .58;
+      this.burst(k.x, k.y, k.z, ['#28f0ff', '#ff4fd8', '#ffe14d'], 22, 15, 10);
+      if (isMe) { this.msg('⚡ 찌릿! 크리스탈에 감전됐어요!', 1400); Snd.zap(); this.shake = 1.1; try { navigator.vibrate && navigator.vibrate(160); } catch { } }
+    } else {
+      k.airVy = Math.max(k.airVy, 8.5);
+      this.burst(k.x, k.y, k.z, ['#ffe14d', '#ff7a1a', '#ffffff'], 20, 14, 10);
+      this.stunK(k, isMe, hard * 1.15, oi >= 0 ? '💥 쾅! 장애물에 강하게 부딪혔어요!' : '💥 데굴데굴! 튕겨 날아갔어요!');
+    }
+    return true;
   }
   hitKart(k, pid, isMe, o) {
-    const R = 2.4, dx = k.x - o.x, dz = k.z - o.z, d2 = dx * dx + dz * dz; if (d2 > R * R || d2 < 1e-6) return;
+    const sc1 = k.giant > 0 ? 1.55 : k.small > 0 ? .7 : 1;
+    const sc2 = o.k ? (o.k.giant > 0 ? 1.55 : o.k.small > 0 ? .7 : 1) : 1;
+    const R = 1.25 * (sc1 + sc2), dx = k.x - o.x, dz = k.z - o.z, d2 = dx * dx + dz * dz; if (d2 > R * R || d2 < 1e-6) return;
     const d = Math.sqrt(d2), nx = dx / d, nz = dz / d, ov = R - d;
-    k.x += nx * ov * (o.local ? .55 : 1); k.z += nz * ov * (o.local ? .55 : 1);
+    const kPow = k.star > 0 || k.giant > 0;
+    const ok = o.local && o.k, oPow = ok && (o.k.star > 0 || o.k.giant > 0);
+    if (!kPow || oPow) { k.x += nx * ov * (ok ? .55 : 1); k.z += nz * ov * (ok ? .55 : 1); }
     const vn = (k.vx - o.vx) * nx + (k.vz - o.vz) * nz;
-    const ok = o.local && o.k;   // 이 기기 안의 카트(로봇)라면 상대도 같이 튕겨요
-    if (vn < 0) { const J = -(1 + BOUNCE) * vn * .5 + 2.5; k.vx += nx * J; k.vz += nz * J; if (ok && o.k.bumpCd <= 0) { o.k.vx -= nx * J; o.k.vz -= nz * J; } } else { k.vx += nx * 1.5; k.vz += nz * 1.5; }
-    const hard = Math.max(0, -vn);
-    if (hard < 4 || k.bumpCd > 0) return; k.bumpCd = .6;
-    if (ok && o.k.bumpCd <= 0 && o.k.fin == null) { o.k.bumpCd = .6; if (o.k.shield > 0) o.k.shield = 0; else this.stunK(o.k, o.pid === me, hard * .85, `💥 쾅! ${esc(this.pinfo(pid).name)}와(과) 부딪혔어요`); }
-    if (o.remote && isMe) this.emit({ t: 'bump', from: me, to: o.pid, nx: +(-nx).toFixed(3), nz: +(-nz).toFixed(3), s: +hard.toFixed(1) });
+    if (vn < 0) {
+      const J = -(1 + BOUNCE) * vn * .5 + (kPow ? 14 : 3);
+      if (!kPow) { k.vx += nx * J; k.vz += nz * J; }
+      if (ok && o.k.bumpCd <= 0 && !oPow) { o.k.vx -= nx * J; o.k.vz -= nz * J; }
+    } else if (!kPow) { k.vx += nx * 1.8; k.vz += nz * 1.8; }
+    const hard = Math.max(kPow ? 18 : 0, -vn);
+    if (hard < 4 || k.bumpCd > 0) return; k.bumpCd = .55;
+    if (ok && o.k.bumpCd <= 0 && o.k.fin == null && !oPow) {
+      o.k.bumpCd = .55;
+      if (o.k.shield > 0) o.k.shield = 0;
+      else { if (kPow) o.k.airVy = 11; this.stunK(o.k, o.pid === me, hard * .95, kPow ? `🌟 쾅! ${esc(this.pinfo(pid).name)}에게 튕겨 나갔어요!` : `💥 쾅! ${esc(this.pinfo(pid).name)}와(과) 부딪혔어요`); }
+    }
+    if (o.remote && isMe) this.emit({ t: 'bump', from: me, to: o.pid, nx: +(-nx).toFixed(3), nz: +(-nz).toFixed(3), s: +hard.toFixed(1), pow: kPow ? 1 : 0 });
+    if (kPow) { this.burst(o.x, k.y, o.z, ['#ffe14d', '#ff4fd8', '#38bdf8'], 18, 14, 10); if (isMe) { Snd.smash(); this.msg(`🌟 ${esc(this.pinfo(o.pid).name)}을(를) 튕겨냈어요!`, 1200); } return; }
     if (k.shield > 0) { k.shield = 0; if (isMe) { this.msg('🛡️ 방패 덕분에 버텼어요!'); Snd.block(); } return; }
-    this.stunK(k, isMe, hard * .85, `💥 쾅! ${esc(this.pinfo(o.pid).name)}와(과) 부딪혔어요`);
+    this.burst(k.x, k.y, k.z, ['#ffe14d', '#ff5f6d', '#ffffff'], 14, 11, 8);
+    this.stunK(k, isMe, hard * .9, `💥 쾅! ${esc(this.pinfo(o.pid).name)}와(과) 부딪혔어요`);
   }
   stunK(k, isMe, hard, txt) {
-    k.stun = clamp(.5 + hard * .025, .6, 1.4) * STUN; k.v *= clamp(1 - hard / 45, .3, .85);
-    k.yawV = (Math.random() < .5 ? -1 : 1) * clamp(hard * .2, 2.5, 8); k.drift = 0; k.charge = 0;
-    if (isMe) { this.msg(txt, 1400); Snd.crash(hard); this.shake = Math.min(1.2, hard / 20); try { navigator.vibrate && navigator.vibrate(150); } catch { } }
+    k.stun = clamp(.55 + hard * .028, .7, 1.55) * STUN; k.v *= clamp(1 - hard / 40, .28, .8);
+    k.yawV = (Math.random() < .5 ? -1 : 1) * clamp(hard * .24, 3.2, 9); k.drift = 0; k.charge = 0;
+    if (isMe) { this.msg(txt, 1500); Snd.crash(hard); this.shake = Math.min(1.5, hard / 16); try { navigator.vibrate && navigator.vibrate(160); } catch { } }
   }
   loop() {
     if (!this.running) return; requestAnimationFrame(() => this.loop());
@@ -1190,6 +1901,7 @@ class RaceView {
         if (lap > this.lapShown && lap <= this.laps && k.fin == null) { this.lapShown = lap; this.msg(lap === this.laps ? '🔔 마지막 바퀴!' : `LAP ${lap} / ${this.laps}`); if (lap === this.laps) { Snd.final(); Music.setFast(true); } else Snd.lap(); }
         if (k.fin == null && k.prog >= this.laps * N) {
           k.fin = +tR.toFixed(2); k.skill = .7; k.item = null; Snd.fin(); this.sendFin();
+          this.burst(k.x, k.y + 1, k.z, ['#ffd23f', '#ff4d6d', '#38bdf8', '#4ade80'], 32, 16, 14);
           const rk = this.ranks().findIndex(e => e.pid === me) + 1; const f = $('#hF'); f.style.display = 'block'; $('#hFr').textContent = `${rk}등 · ${fmtT(k.fin)}`;
         }
       }
@@ -1199,7 +1911,7 @@ class RaceView {
       if (tR < 0) continue; const bk = b.k;
       if (Math.random() < dt * .3) bk.lane = clamp(bk.lane + (Math.random() - .5) * 4, -5, 5);
       dodge(bk, this.tr); this.stepLocal(bk, aiInput(bk, this.tr, bk.lane), dt, b.pid, false, now);
-      if (bk.item && !b.useAt) b.useAt = now + 1200 + Math.random() * 3500;
+      if (bk.item && !b.useAt) b.useAt = now + 1200 + Math.random() * 3200;
       if (b.useAt && now > b.useAt) { b.useAt = 0; this.useItem(bk, b.pid); }
       if (bk.fin == null && bk.prog >= this.laps * N) { bk.fin = +tR.toFixed(2); bk.skill = .7; }
     }
@@ -1211,15 +1923,27 @@ class RaceView {
       r.dx += (px - r.dx) * f; r.dz += (pz - r.dz) * f; r.dy += (r.y - r.dy) * f; r.dyaw += angDiff(r.dyaw, r.yaw) * f;
       let o = this.objs[pid]; if (!o) o = this.objs[pid] = makeKartObj(this.sc, this.pinfo(pid), false);
       if (o.tag) o.tag.visible = (this.cam.position.x - r.dx) ** 2 + (this.cam.position.z - r.dz) ** 2 > 40;
-      poseKart(o, r.dx, r.dy, r.dz, r.dyaw, 0, { spin: r.fl & 1, shield: r.fl & 2, boost: r.fl & 4, small: r.fl & 8, drift: r.fl & 32, stun: r.fl & 64, dDir: r.dDir, charge: 0 }, dt);
+      poseKart(o, r.dx, r.dy, r.dz, r.dyaw, 0, { spin: r.fl & 1, shield: r.fl & 2, boost: r.fl & 4, small: r.fl & 8, drift: r.fl & 32, stun: r.fl & 64, star: r.fl & 128, giant: r.fl & 256, ufo: r.fl & 512, magnet: r.fl & 1024, frozen: r.fl & 2048, dDir: r.dDir, charge: 0, v: r.v }, dt);
       if (this.overview) o.g.scale.multiplyScalar(4);
     }
     if (k) {
-      Engine.update(Math.hypot(k.vx, k.vz), k.drift, k.charge, k.boost > 0, Snd.on && tR >= 0);
+      Engine.update(Math.hypot(k.vx, k.vz), k.drift, k.charge, k.boost > 0 || k.star > 0 || k.magnet > 0, Snd.on && tR >= 0);
       const lv = c => c > 1.6 ? 2 : c > .7 ? 1 : 0; if (k.drift && lv(k.charge) > lv(this.lastCharge)) Snd.spark(lv(k.charge)); this.lastCharge = k.drift ? k.charge : 0;
     }
-    if (k) poseKart(this.meObj, k.x, k.y, k.z, k.yaw, k.slope, { spin: k.spin > 0, shield: k.shield > 0, boost: k.boost > 0, small: k.small > 0, drift: k.drift, stun: k.stun > 0, dDir: k.dDir, charge: k.charge }, dt);
-    for (const b of this.bots) poseKart(this.objs[b.pid], b.k.x, b.k.y, b.k.z, b.k.yaw, b.k.slope, { spin: b.k.spin > 0, shield: b.k.shield > 0, boost: b.k.boost > 0, small: b.k.small > 0, drift: 0, stun: b.k.stun > 0 }, dt);
+    if (k) poseKart(this.meObj, k.x, k.y, k.z, k.yaw, k.slope, { spin: k.spin > 0, shield: k.shield > 0, boost: k.boost > 0, small: k.small > 0, drift: k.drift, stun: k.stun > 0, star: k.star > 0, giant: k.giant > 0, ufo: k.ufo > 0, magnet: k.magnet > 0, frozen: k.frozen > 0, airY: k.airY, steer: k.steer, v: k.v, dDir: k.dDir, charge: k.charge }, dt);
+    for (const b of this.bots) poseKart(this.objs[b.pid], b.k.x, b.k.y, b.k.z, b.k.yaw, b.k.slope, { spin: b.k.spin > 0, shield: b.k.shield > 0, boost: b.k.boost > 0, small: b.k.small > 0, drift: 0, stun: b.k.stun > 0, star: b.k.star > 0, giant: b.k.giant > 0, ufo: b.k.ufo > 0, magnet: b.k.magnet > 0, frozen: b.k.frozen > 0, airY: b.k.airY, steer: b.k.steer, v: b.k.v }, dt);
+    // 자석 빔 표시
+    if (k && k.magnet > 0 && k.magTo) {
+      const tp = this.posOf(k.magTo);
+      if (tp) {
+        const a = new THREE.Vector3(k.x, k.y + 1.4, k.z), b = new THREE.Vector3(tp[0], tp[1] + 1.4, tp[2]), dist = a.distanceTo(b);
+        this.magBeam.visible = dist > 2 && dist < 130;
+        this.magBeam.position.copy(a).add(b).multiplyScalar(.5);
+        this.magBeam.scale.set(1, dist, 1);
+        this.magBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+        this.magBeam.material.color.setHSL((now / 250) % 1, 1, .65);
+      } else this.magBeam.visible = false;
+    } else this.magBeam.visible = false;
     // 물풍선
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const B = this.balls[i]; B.t += dt / .65; const p = this.posOf(B.to);
@@ -1231,7 +1955,53 @@ class RaceView {
       }
       B.m.position.set(B.from.x + (p[0] - B.from.x) * B.t, B.from.y + (p[1] + 1 - B.from.y) * B.t + Math.sin(B.t * Math.PI) * 6, B.from.z + (p[2] - B.from.z) * B.t);
     }
+    // 유도 미사일
+    for (let i = this.missiles.length - 1; i >= 0; i--) {
+      const M = this.missiles[i]; M.t += dt / .95; const p = this.posOf(M.to);
+      if (!p || M.t >= 1) {
+        if (p) this.burst(p[0], p[1] + 1, p[2], ['#ff3b5c', '#ffd23f', '#ffffff'], 28, 18, 14);
+        this.sc.remove(M.m); this.missiles.splice(i, 1);
+        if (this.mode === 'spect') Snd.boom();
+        if (M.to === me && this.k) this.hitK(this.k, true, `🎯 ${esc(this.pinfo(M.fromPid).name)}의 미사일에 명중!`, 13);
+        else { const bb = this.bots.find(b => b.pid === M.to); if (bb) this.hitK(bb.k, false, '', 13); }
+        continue;
+      }
+      const nx = M.from.x + (p[0] - M.from.x) * M.t, ny = M.from.y + (p[1] + 1.2 - M.from.y) * M.t + Math.sin(M.t * Math.PI) * 2.2, nz = M.from.z + (p[2] - M.from.z) * M.t;
+      M.m.lookAt(p[0], p[1] + 1.2, p[2]); M.m.position.set(nx, ny, nz);
+      if (Math.random() < dt * 28) this.burst(nx, ny - .3, nz, ['#ffb800', '#ffffff'], 1, 3, 2);
+    }
+    // 물폭탄 + 충격파 링
+    for (let i = this.bombs.length - 1; i >= 0; i--) {
+      const B = this.bombs[i]; B.t += dt / .55;
+      if (B.t >= 1) {
+        const tx = B.to.x, ty = B.to.y, tz = B.to.z;
+        this.sc.remove(B.m); this.bombs.splice(i, 1);
+        const w = new THREE.Mesh(Sph(1, 16, 12), new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: .55, depthWrite: false }));
+        w.position.set(tx, ty + 1, tz); this.sc.add(w); this.waves.push({ m: w, t: 0 });
+        this.burst(tx, ty + 1, tz, ['#38bdf8', '#ffe14d', '#ffffff', '#ff5f6d'], 28, 17, 13);
+        if (this.mode === 'spect' || B.fromPid === me) Snd.boom();
+        const blast = (kk, isMe) => {
+          if (!kk || kk.fin != null) return;
+          const dx = kk.x - tx, dz = kk.z - tz;
+          if (dx * dx + dz * dz < 8.8 * 8.8) this.hitK(kk, isMe, '💣 물폭탄 충격파에 날아갔어요!', 11.5);
+        };
+        if (this.k && (B.fromPid !== me || true)) {
+          const dx = this.k.x - tx, dz = this.k.z - tz;
+          if (dx * dx + dz * dz < 8.8 * 8.8 && B.fromPid !== me) blast(this.k, true);
+        }
+        for (const bb of this.bots) if (bb.pid !== B.fromPid) blast(bb.k, false);
+        continue;
+      }
+      B.m.position.set(B.from.x + (B.to.x - B.from.x) * B.t, B.from.y + (B.to.y + .7 - B.from.y) * B.t + Math.sin(B.t * Math.PI) * 8, B.from.z + (B.to.z - B.from.z) * B.t);
+      B.m.rotation.x += dt * 9; B.m.rotation.z += dt * 7;
+    }
+    for (let i = this.waves.length - 1; i >= 0; i--) {
+      const Wv = this.waves[i]; Wv.t += dt * 2.6;
+      if (Wv.t >= 1) { this.sc.remove(Wv.m); Wv.m.geometry.dispose(); Wv.m.material.dispose(); this.waves.splice(i, 1); continue; }
+      Wv.m.scale.setScalar(1 + Wv.t * 8.5); Wv.m.material.opacity = .55 * (1 - Wv.t);
+    }
     for (const b of this.bananas.values()) b.rotation.y += dt * 1.5;
+    this.updateParts(dt);
     this.W.update(dt, now, this.boxHide, this.cam, tR);
     this.updCam(dt, tR);
     if (this.R) this.R.render(this.sc, this.cam); else this.drawMini();
@@ -1244,7 +2014,7 @@ class RaceView {
       else if (a < 1 / 56 && this.pr < maxPR()) { if (++this.good >= 3) { this.pr = Math.min(maxPR(), this.pr + .05); this.good = 0; this.resize(); } } else this.good = 0; }
   }
   sendPos() {
-    const k = this.k, fl = (k.spin > 0 ? 1 : 0) | (k.shield > 0 ? 2 : 0) | (k.boost > 0 ? 4 : 0) | (k.small > 0 ? 8 : 0) | (k.fin != null ? 16 : 0) | (k.drift ? 32 : 0) | (k.stun > 0 ? 64 : 0);
+    const k = this.k, fl = (k.spin > 0 ? 1 : 0) | (k.shield > 0 ? 2 : 0) | (k.boost > 0 ? 4 : 0) | (k.small > 0 ? 8 : 0) | (k.fin != null ? 16 : 0) | (k.drift ? 32 : 0) | (k.stun > 0 ? 64 : 0) | (k.star > 0 ? 128 : 0) | (k.giant > 0 ? 256 : 0) | (k.ufo > 0 ? 512 : 0) | (k.magnet > 0 ? 1024 : 0) | (k.frozen > 0 ? 2048 : 0);
     Net.pos(code, me, [this.rid, k.x.toFixed(1), k.y.toFixed(1), k.z.toFixed(1), k.yaw.toFixed(2), k.v.toFixed(1), Math.round(k.prog), fl, k.dDir || 0].join('|'));
   }
   sendFin() { if (this.mode !== 'net' || !this.k || this.k.fin == null) return; this.lastFin = performance.now(); Net.send(code, { t: 'fin', pid: me, rid: this.rid, time: this.k.fin }); }
@@ -1256,22 +2026,22 @@ class RaceView {
       const bb = this.tr.bb, s = Math.max(bb.x1 - bb.x0, bb.z1 - bb.z0);
       c.position.lerp(new THREE.Vector3(bb.cx, s * 1.05, bb.cz + s * .62), Math.min(1, dt * 3)); c.lookAt(bb.cx, 0, bb.cz + s * .04); c.fov += (50 - c.fov) * Math.min(1, dt * 3); c.updateProjectionMatrix(); return;
     }
-    let x, y, z, yaw, boost = 0, v = 0;
-    if (this.k) { const k = this.k; x = k.x; y = k.y; z = k.z; yaw = k.yaw; boost = k.boost > 0; v = Math.hypot(k.vx, k.vz); }
+    let x, y, z, yaw, boost = 0, v = 0, giant = 0;
+    if (this.k) { const k = this.k; x = k.x; y = k.y; z = k.z; yaw = k.yaw; boost = k.boost > 0 || k.star > 0 || k.magnet > 0; v = Math.hypot(k.vx, k.vz); giant = k.giant > 0; }
     else {
       const rk = this.ranks(), pid = this.follow && this.remote[this.follow] ? this.follow : (rk.find(e => this.remote[e.pid] && e.fin == null) || rk.find(e => this.remote[e.pid]) || {}).pid;
       this.camPid = pid; const r = pid && this.remote[pid];
-      if (!r) { const s = this.tr.S[5]; x = s.x; y = s.y; z = s.z; yaw = Math.atan2(s.tx, s.tz); } else { x = r.dx; y = r.dy; z = r.dz; yaw = r.dyaw; boost = r.fl & 4; v = r.v; }
+      if (!r) { const s = this.tr.S[5]; x = s.x; y = s.y; z = s.z; yaw = Math.atan2(s.tx, s.tz); } else { x = r.dx; y = r.dy; z = r.dz; yaw = r.dyaw; boost = (r.fl & 4) || (r.fl & 128) || (r.fl & 1024); v = r.v; giant = r.fl & 256; }
       if (this.camPidLast !== pid) { this.camPidLast = pid; this.camYaw = yaw; c.position.set(x - Math.sin(yaw) * 8, y + 4, z - Math.cos(yaw) * 8); }
     }
     if (tR < -3.2 && this.k) {
-      const a = yaw + Math.PI * .25 + (tR + 3.2) * .35, R = 7;
-      c.position.set(x + Math.sin(a) * R, y + 2.4, z + Math.cos(a) * R); c.lookAt(x, y + 1.2, z); this.camYaw = yaw;
+      const a = yaw + Math.PI * .25 + (tR + 3.2) * .35, R = 6.6;
+      c.position.set(x + Math.sin(a) * R, y + 2.4, z + Math.cos(a) * R); c.lookAt(x, y + 1.35, z); this.camYaw = yaw;
     } else {
       this.camYaw += angDiff(this.camYaw, yaw) * Math.min(1, dt * 5);
-      const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw), back = this.k ? 7.2 : 9, up = this.k ? 3.1 : 4.2;
+      const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw), back = (this.k ? 7.2 : 9) + (giant ? 2.4 : 0), up = (this.k ? 3.1 : 4.2) + (giant ? 1.1 : 0);
       const des = new THREE.Vector3(x - fx * back, y + up, z - fz * back);
-      c.position.lerp(des, Math.min(1, dt * (this.k ? 10 : 6))); c.lookAt(x + fx * 5, y + 1.2, z + fz * 5);
+      c.position.lerp(des, Math.min(1, dt * (this.k ? 10 : 6))); c.lookAt(x + fx * 5, y + 1.35, z + fz * 5);
     }
     if (this.shake > 0) { c.position.x += (Math.random() - .5) * this.shake; c.position.y += (Math.random() - .5) * this.shake * .6; this.shake = Math.max(0, this.shake - dt * 2.5); }
     const fov = 66 + (boost ? 10 : 0) + v / MAX_V * 4; c.fov += (fov - c.fov) * Math.min(1, dt * 4); c.updateProjectionMatrix();
@@ -1324,6 +2094,17 @@ class RaceView {
     const ci = $('#cI'), ks = Object.keys(ITEMS);
     const ic = k.itemSpin > 0 ? ITEMS[ks[Math.floor(performance.now() / 90) % ks.length]].e : k.item ? ITEMS[k.item].e + (k.item === 'triple' ? `<small>${k.triple}번</small>` : `<small>${ITEMS[k.item].n}</small>`) : (this.items ? '·' : '');
     if (ci._h !== ic) { ci._h = ic; ci.innerHTML = ic; ci.classList.toggle('spin', k.itemSpin > 0); }
+    const pills = [];
+    if (k.star > 0) pills.push(`<span>🌟 무적 ${k.star.toFixed(1)}초</span>`);
+    if (k.giant > 0) pills.push(`<span>👑 거대화 ${k.giant.toFixed(1)}초</span>`);
+    if (k.magnet > 0) pills.push(`<span>🧲 자석 ${k.magnet.toFixed(1)}초</span>`);
+    if (k.shield > 0) pills.push(`<span>🛡️ 방패 ${k.shield.toFixed(1)}초</span>`);
+    if (k.ufo > 0) pills.push(`<span style="background:#7f1d1dcc">🛸 UFO 감속 ${k.ufo.toFixed(1)}초</span>`);
+    if (k.frozen > 0) pills.push(`<span style="background:#0369a1cc">🥶 빙결 ${k.frozen.toFixed(1)}초</span>`);
+    put('hSt', pills.join(''));
+    const hfx = $('#hFx');
+    if (hfx && k.star > 0) { hfx.className = 'fxov star'; hfx.style.opacity = .85; }
+    else if (hfx && hfx.classList.contains('star')) hfx.style.opacity = 0;
     if (this.mode === 'net' && k.fin != null && R && R.fin[me] == null && performance.now() - this.lastFin > 2500) this.sendFin();
   }
 }
@@ -1496,11 +2277,12 @@ let pick = { ch: +(LS.get('kt:ch') || 0), col: +(LS.get('kt:col') || 0) };
 function joinForm() {
   if (!setScreen('join') && $('#nm')) return;
   const p = G.players[me]; if (p) pick = { ch: p.ch, col: p.col };
-  app.innerHTML = `<div class="center"><div class="card" style="width:min(640px,100%);text-align:center">
-    <div class="avatar" id="av">${CHARS[pick.ch].e}</div><div class="kartbar" id="kb" style="background:${COLORS[pick.col]}"></div>
-    <input id="nm" maxlength="8" placeholder="내 이름" style="width:100%;text-align:center;margin:8px 0" value="${esc(p ? p.name : LS.get('kt:name') || '')}">
-    <div class="jua" style="font-size:20px;text-align:left">🐾 캐릭터</div>
-    <div class="chars">${CHARS.map((c, i) => `<button class="${i === pick.ch ? 'on' : ''}" onclick="pickCh(${i})">${c.e}<small>${c.n}</small></button>`).join('')}</div>
+  pick.ch = clamp(pick.ch | 0, 0, CHARS.length - 1); pick.col = clamp(pick.col | 0, 0, COLORS.length - 1);
+  app.innerHTML = `<div class="center"><div class="card" style="width:min(660px,100%);text-align:center">
+    <div class="avatar" id="av">${kartPreviewSvg(pick.ch, pick.col)}</div>
+    <input id="nm" maxlength="8" placeholder="내 이름" style="width:100%;text-align:center;margin:4px 0 8px" value="${esc(p ? p.name : LS.get('kt:name') || '')}">
+    <div class="jua" style="font-size:20px;text-align:left">🐾 귀여운 캐릭터 (${CHARS.length}종)</div>
+    <div class="chars">${CHARS.map((c, i) => `<button class="${i === pick.ch ? 'on' : ''}" onclick="pickCh(${i})">${charSvg(i)}<small>${c.n}</small></button>`).join('')}</div>
     <div class="jua" style="font-size:20px;text-align:left">🎨 카트 색</div>
     <div class="cols">${COLORS.map((c, i) => `<button class="${i === pick.col ? 'on' : ''}" style="background:${c}" onclick="pickCol(${i})"></button>`).join('')}</div>
     <button class="pri big" style="margin-top:10px;width:100%" onclick="join()">${p ? '✔ 바꾸기' : '🏁 출발 준비!'}</button>
@@ -1508,8 +2290,13 @@ function joinForm() {
   </div></div>`;
   $('#nm').onkeydown = e => e.key === 'Enter' && join();
 }
-window.pickCh = i => { pick.ch = i; document.querySelectorAll('.chars button').forEach((b, j) => b.classList.toggle('on', i === j)); $('#av').textContent = CHARS[i].e; };
-window.pickCol = i => { pick.col = i; document.querySelectorAll('.cols button').forEach((b, j) => b.classList.toggle('on', i === j)); $('#kb').style.background = COLORS[i]; };
+window.pickCh = i => { pick.ch = i; document.querySelectorAll('.chars button').forEach((b, j) => b.classList.toggle('on', i === j)); $('#av').innerHTML = kartPreviewSvg(pick.ch, pick.col); };
+window.pickCol = i => { pick.col = i; document.querySelectorAll('.cols button').forEach((b, j) => b.classList.toggle('on', i === j)); $('#av').innerHTML = kartPreviewSvg(pick.ch, pick.col); };
+window.itemGuide = () => {
+  openOv(`<h2 style="margin:0 0 6px;font-size:30px">🎁 랜덤 아이템 도감 (${Object.keys(ITEMS).length}종)</h2>
+    <div class="iguide">${Object.values(ITEMS).map(it => `<div class="igc"><span class="ie">${it.e}</span><div><b>${it.n}</b><small>${it.d}</small></div></div>`).join('')}</div>
+    <button class="pri" style="margin-top:8px" onclick="closeOv()">닫기</button>`);
+};
 window.join = () => {
   const name = $('#nm').value.trim().slice(0, 8); if (!name) return toast('이름을 써 주세요');
   if (!G.open) return toast('지금은 선생님이 입장을 막아 두었어요');
@@ -1529,17 +2316,17 @@ function waitRoom() {
   const busy = G.phase === 'race' && R && !R.grid.includes(me);
   const mp = G.map < 0 ? { e: '🎲', n: '랜덤 맵' } : MAPS[G.map];
   app.innerHTML = `<div class="center"><div class="card" style="width:min(560px,100%);text-align:center">
-    <div class="avatar">${CHARS[p.ch].e}</div><div class="kartbar" style="background:${COLORS[p.col]}"></div>
-    <h2 style="font-size:34px;margin:6px 0">${esc(p.name)}</h2>
+    <div class="avatar">${kartPreviewSvg(p.ch, p.col)}</div>
+    <h2 style="font-size:34px;margin:4px 0">${esc(p.name)}</h2>
     <div class="jua" style="font-size:24px;margin:6px 0">${busy ? '🏁 친구들이 달리는 중이에요!<br><span style="font-size:18px">다음 판에 같이 달려요</span>' : '선생님이 출발을 누르면 시작해요!'}</div>
     <p style="font-size:18px">다음 맵: <b>${mp.e} ${esc(mp.n)}</b> · ${G.laps}바퀴 · 아이템 ${G.items ? '켜짐' : '꺼짐'}<br>함께 달리는 친구 <b>${Object.keys(G.players).length}명</b></p>
     <div class="note" style="text-align:center;font-size:16px">◀ ▶ 로 방향을 바꿔요 · 🌀를 꾹 누른 채 꺾으면 드리프트 → 놓으면 부스터!<br>❓상자를 먹고 오른쪽 아래 버튼을 누르면 아이템을 써요 <span class="rot"><br>📱 태블릿을 <b>가로</b>로 들어 주세요</span></div>
-    <div class="row" style="margin-top:12px"><button class="sm" onclick="editMe()">🎨 캐릭터 바꾸기</button><button class="sm" onclick="fullScr()">📺 전체 화면</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊 효과음 켬' : '🔇 효과음 끔'}</button><button class="sm" onclick="toggleBgm()">${Music.on ? '🎵 배경음악 켬' : '🎵 배경음악 끔'}</button></div>
+    <div class="row" style="margin-top:12px"><button class="sm" onclick="editMe()">🎨 캐릭터 바꾸기</button><button class="sm y" onclick="itemGuide()">🎁 아이템 보기</button><button class="sm" onclick="fullScr()">📺 전체 화면</button><button class="sm" onclick="toggleSnd()">${Snd.on ? '🔊 효과음 켬' : '🔇 효과음 끔'}</button><button class="sm" onclick="toggleBgm()">${Music.on ? '🎵 배경음악 켬' : '🎵 배경음악 끔'}</button></div>
     <div class="row" style="margin-top:10px;font-family:'Jua'">그래픽 ${qSeg()}</div>
   </div></div>`;
 }
 function resRows(res, mine) {
-  return res.map((r, i) => `<div class="${r.pid === mine ? 'me' : ''}"><b>${i + 1}등</b><span style="font-size:24px">${CHARS[r.ch]?.e || ''}</span><span class="jua" style="color:${COLORS[r.col] === '#f4f4f4' ? '#555' : COLORS[r.col]}">${esc(r.name)}</span><span>${r.time != null ? fmtT(r.time) : `LAP ${r.lap} 🚧`}</span><span>+${r.pts}점</span></div>`).join('');
+  return res.map((r, i) => `<div class="${r.pid === mine ? 'me' : ''}"><b>${i + 1}등</b><span class="cem">${charSvg(r.ch)}</span><span class="jua" style="color:${COLORS[r.col] === '#f7f8fc' ? '#555' : COLORS[r.col]}">${esc(r.name)}</span><span>${r.time != null ? fmtT(r.time) : `LAP ${r.lap} 🚧`}</span><span>+${r.pts}점</span></div>`).join('');
 }
 function studentResult() {
   setScreen('sres'); const res = G.results, i = res.findIndex(r => r.pid === me), r = res[i];
@@ -1593,18 +2380,18 @@ function hostLobby() {
      ${Net.mode === 'local' ? `<p class="note">연습 모드 — 이 컴퓨터 안에서만 연결돼요.${Net.error ? '<br>⚠ ' + esc(Net.error) : ''}</p>` : ''}
    </div>
    <div class="card">
-     <h2 style="margin:0 0 10px">🗺️ 맵 고르기</h2>
+     <h2 style="margin:0 0 10px">🗺️ 맵 고르기 (${MAPS.length}개)</h2>
      <div class="maps">${MAPS.map((m, i) => `<div class="mapc${G.map === i ? ' on' : ''}" onclick="setMap(${i})">${thumb(i)}<b>${m.e} ${esc(m.n)}</b><small>${esc(m.d)} · ${(trackData(i).len / 1000).toFixed(1)}km</small></div>`).join('')}
-       <div class="mapc${G.map < 0 ? ' on' : ''}" onclick="setMap(-1)"><svg viewBox="0 0 100 60"><rect width="100" height="60" rx="8" fill="#ffe9a8"/><text x="50" y="44" font-size="38" text-anchor="middle">🎲</text></svg><b>랜덤 맵</b><small>시작할 때 골라요</small></div></div>
-     <div class="sw" style="margin-top:14px">바퀴 수 <span class="seg">${[1, 2, 3, 4, 5].map(n => `<button class="${G.laps === n ? 'on' : ''}" onclick="setLaps(${n})">${n}</button>`).join('')}</span></div>
-     <div class="sw">아이템 <span class="seg"><button class="${G.items ? 'on' : ''}" onclick="setItems(true)">🎁 켜기</button><button class="${!G.items ? 'on' : ''}" onclick="setItems(false)">끄기</button></span></div>
+       <div class="mapc rnd${G.map < 0 ? ' on' : ''}" onclick="setMap(-1)"><span style="font-size:28px">🎲</span><div><b>랜덤 맵으로 달리기</b><small>시작할 때 ${MAPS.length}개 맵 중 하나를 골라요</small></div></div></div>
+     <div class="sw" style="margin-top:12px">바퀴 수 <span class="seg">${[1, 2, 3, 4, 5].map(n => `<button class="${G.laps === n ? 'on' : ''}" onclick="setLaps(${n})">${n}</button>`).join('')}</span></div>
+     <div class="sw">아이템 <span class="seg"><button class="${G.items ? 'on' : ''}" onclick="setItems(true)">🎁 켜기</button><button class="${!G.items ? 'on' : ''}" onclick="setItems(false)">끄기</button></span><button class="sm y" onclick="itemGuide()">📖 아이템 도감</button></div>
      <div class="sw">이 화면 그래픽 ${qSeg()}</div>
-     <div class="row" style="margin-top:14px"><button class="pri big" onclick="startRace()" ${ids.length ? '' : 'disabled'}>🏁 레이스 시작 (${ids.length}명)</button><button class="y" onclick="preview()">🏎️ 선생님이 미리 달려 보기</button></div>
+     <div class="row" style="margin-top:12px"><button class="pri big" onclick="startRace()" ${ids.length ? '' : 'disabled'}>🏁 레이스 시작 (${ids.length}명)</button><button class="y" onclick="preview()">🏎️ 선생님이 미리 달려 보기</button></div>
      <p style="font-size:14px;margin:10px 0 0;text-align:center">미리 달리기는 로봇 5대와 이 컴퓨터에서만 달려요 (키보드 ← → · Shift 드리프트 · Space 아이템)</p>
    </div>
    <div class="card">
      <div class="tabs"><button class="sm ${tab === 'pl' ? 'on' : ''}" onclick="setTab('pl')">👦 친구들 ${ids.length}명</button><button class="sm ${tab === 'sc' ? 'on' : ''}" onclick="setTab('sc')">🏆 누적 점수</button></div>
-     ${tab === 'pl' ? (ids.length ? `<div class="pls">${ids.map(p => { const x = G.players[p]; return `<div class="pchip"><span class="em">${CHARS[x.ch].e}</span><span class="dot" style="background:${COLORS[x.col]}"></span><span class="nm">${esc(x.name)}</span><button class="x" onclick="kick('${p}')">✕</button></div>`; }).join('')}</div>` : `<p style="text-align:center;font-size:18px">QR을 찍거나 방 번호 <b>${code}</b>를 넣으면 들어와요</p>`)
+     ${tab === 'pl' ? (ids.length ? `<div class="pls">${ids.map(p => { const x = G.players[p]; return `<div class="pchip"><span class="em">${charSvg(x.ch)}</span><span class="dot" style="background:${COLORS[x.col]}"></span><span class="nm">${esc(x.name)}</span><button class="x" onclick="kick('${p}')">✕</button></div>`; }).join('')}</div>` : `<p style="text-align:center;font-size:18px">QR을 찍거나 방 번호 <b>${code}</b>를 넣으면 들어와요</p>`)
       : `${seasonTable()}<div class="row" style="margin-top:10px"><button class="sm" onclick="resetSeason()">🧹 점수 지우기</button></div>`}
    </div></div>`;
 }
@@ -1615,7 +2402,7 @@ function hostResult() {
   const hs = ['130px', '180px', '100px'], cs = ['#c0c6d0', '#ffd23f', '#e8a46a'], nums = [2, 1, 3];
   app.innerHTML = `<div class="center"><div class="card" style="width:min(900px,100%);text-align:center">
     <h1 style="margin:0;font-size:44px">🏆 레이스 결과 · ${MAPS[G.race?.map ?? 0].e} ${esc(MAPS[G.race?.map ?? 0].n)}</h1>
-    <div class="podium">${top.map((r, i) => r ? `<div><div class="e">${CHARS[r.ch].e}</div><div class="n">${esc(r.name)}</div><div style="font-size:15px">${r.time != null ? fmtT(r.time) : ''}</div><div class="stand" style="height:${hs[i]};background:${cs[i]}">${nums[i]}</div></div>` : '<div></div>').join('')}</div>
+    <div class="podium">${top.map((r, i) => r ? `<div><div class="e">${charSvg(r.ch)}</div><div class="n">${esc(r.name)}</div><div style="font-size:15px">${r.time != null ? fmtT(r.time) : ''}</div><div class="stand" style="height:${hs[i]};background:${cs[i]}">${nums[i]}</div></div>` : '<div></div>').join('')}</div>
     <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;text-align:left">
       <div><h3 style="margin:0">전체 순위</h3><div class="res" style="max-height:44dvh;overflow:auto">${resRows(res, null)}</div></div>
       <div><h3 style="margin:0 0 8px">🏆 누적 점수</h3><div style="max-height:44dvh;overflow:auto">${seasonTable()}</div></div>

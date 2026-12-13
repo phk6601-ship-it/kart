@@ -492,12 +492,12 @@ const ITEMS = {
 function rollItem(rank, n) {
   const f = n > 1 ? (rank - 1) / (n - 1) : 0;
   const w = {
-    banana:  26 - 20 * f,
-    shield:  20 - 10 * f,
+    banana:  24 - 18 * f,
+    shield:  14 - 7 * f,
     boost:   18 + 4 * f,
-    bomb:    11 + 2 * f,
+    bomb:    15 + 3 * f,
     balloon: rank > 1 ? 12 : 0,
-    missile: rank > 1 ? 8 + 7 * f : 0,
+    missile: rank > 1 ? 12 + 8 * f : 0,
     magnet:  rank > 1 ? 6 + 11 * f : 0,
     ink:     rank > 1 ? 4 + 7 * f : 0,
     triple:  f > .25 ? 12 * f + 3 : 0,
@@ -630,7 +630,7 @@ function trackData(mi) {
   const tr = {
     mi, m, S, N, len, W: m.W, R: m.R, bb: { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 }, grid, C,
     pads: padFrac.map((f, j) => ({ idx: Math.round(f * N), d: (j % 2 ? 1 : -1) * m.W / 4 })),
-    rows: [.12, .36, .60, .84].map(f => Math.round(f * N)),
+    rows: ITEM_ROWS.map(f => Math.round(f * N)),
   };
   tr.dmin = m.W / 2 + m.R + 4 + (m.city || m.space ? 2 : (m.hmax || 0) * 1.6);
   /* 장애물 — 출발 직후 구간에 많이, 가운데 구간에 조금 (모든 친구 화면에서 같은 자리·같은 움직임) */
@@ -850,9 +850,10 @@ function buildWorld(mi, q) {
   const obsState = tr.obs.map(() => ({ hitAt: 0, smashed: 0 }));
   const movMesh = new THREE.InstancedMesh(OB.m(), vcMat(), Math.max(1, tr.mov.length)); movMesh.count = tr.mov.length; sc.add(movMesh);
   const sign = MG(cg(T(Cyl(.12, .12, 3.2, 6), 0, 1.6, 0), '#666'), cg(T(Cyl(1.05, 1.05, .12, 3), 0, 3.6, 0, Math.PI / 2, 0, Math.PI / 2), '#ffd21f'), cg(T(Cyl(.8, .8, .14, 3), 0, 3.6, .02, Math.PI / 2, 0, Math.PI / 2), '#e8233f'));
-  { const i0 = tr.obsZone - 8, s0 = S[i0]; inst(sc, sign, [-1, 1].map(sg => { const p = at(i0, sg * (W / 2 + Rr + 1.6), 0); return { x: p[0], y: p[1], z: p[2], r: Math.atan2(s0.tx, s0.tz) + Math.PI, s: 1.2 }; })); }
+  let signMesh; { const i0 = tr.obsZone - 8, s0 = S[i0]; signMesh = inst(sc, sign, [-1, 1].map(sg => { const p = at(i0, sg * (W / 2 + Rr + 1.6), 0); return { x: p[0], y: p[1], z: p[2], r: Math.atan2(s0.tx, s0.tz) + Math.PI, s: 1.2 }; })); }
   if (!m.space && !m.dark && m.k !== 'ocean') { const cloud = MG(cg(Sph(5, 10, 7), '#ffffff'), cg(T(Sph(4, 10, 7), 5, -1, 1), '#ffffff'), cg(T(Sph(3.6, 10, 7), -5, -1, -1), '#ffffff'), cg(T(Sph(3, 10, 7), 2, 2.5, 0), '#ffffff'), cg(T(Sph(5.6, 10, 7), 0, -2.4, 0, 0, 0, 0, 1.5, .32, 1.05), '#dfe8f3')); inst(sc, cloud, ring(tr, R, 24, -60, 320).map(p => ({ ...p, y: 85 + R() * 70, s: 1.6 + R() * 2.4, sy: .62 })), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); }
-  const W0 = { sc, tr, boxMesh, boxPos, obsMesh, obsState, ob: OB, t: 0 };
+  const W0 = { sc, tr, boxMesh, boxPos, obsMesh, obsState, ob: OB, t: 0, obsOn: true };
+  W0.setObs = on => { W0.obsOn = on; obsMesh.visible = movMesh.visible = on; if (signMesh) signMesh.visible = on; };
   W0.movPos = tRace => tr.mov.map(o => { const s = S[o.idx], d = o.amp * Math.sin(o.w * Math.max(0, tRace) + o.ph); return { x: s.x + s.nx * d, y: s.y, z: s.z + s.nz * d, idx: o.idx, nx: s.nx, nz: s.nz, dir: Math.cos(o.w * Math.max(0, tRace) + o.ph) >= 0 ? 1 : -1 }; });
   W0.update = (dt, now, hidden, cam, tRace = 0) => {
     W0.t += dt;
@@ -900,6 +901,9 @@ function buildWorld(mi, q) {
 
 /* ---------------- 장애물 모양 + 정확한 충돌 크기/효과 ---------------- */
 const OBST_FROM = .05, OBST_TO = .34;
+const OBST_FIRST_LAP_ONLY = true;   // 장애물은 첫 바퀴에만 (2바퀴부터는 사라지고 아이템 승부!)
+const ITEM_ROWS = [.1, .26, .42, .58, .74, .9];   // 아이템 상자 줄 위치 (줄 수를 늘리면 아이템이 더 자주 나와요)
+const BOX_RESPAWN = 1600;   // 먹은 아이템 상자가 다시 생기는 시간(1000 = 1초)
 const CHEV_TURN = .42;   // 20m 사이에 이만큼(라디안) 넘게 꺾이면 급커브 화살표 표지를 세워요    // 한 바퀴 중 장애물을 많이 둘 구간 (0=출발선, 1=한 바퀴)
 const cone = () => MG(cg(T(Box(1.5, .18, 1.5), 0, .09, 0), '#ff7a1a'), cg(T(Cone(.65, 1.7, 10), 0, 1.0, 0), '#ff7a1a'), cg(T(Cyl(.4, .5, .34, 10), 0, 1.0, 0), '#ffffff'));
 const ballG = (c1, c2) => MG(cg(T(Sph(1.85, 14, 10), 0, 1.85, 0), c1), cg(T(new THREE.TorusGeometry(1.85, .2, 6, 20), 0, 1.85, 0), c2), cg(T(new THREE.TorusGeometry(1.85, .2, 6, 20), 0, 1.85, 0, 0, Math.PI / 2), c2));
@@ -1884,7 +1888,7 @@ class RaceView {
       const bp = this.W.boxPos;
       for (let i = 0; i < bp.length; i++) {
         if (this.boxHide[i] > now) continue; const b = bp[i]; let di = Math.abs(k.idx - b.idx); if (di > this.tr.N / 2) di = this.tr.N - di; if (di > 6) continue;
-        const dx = k.x - b.x, dz = k.z - b.z; if (dx * dx + dz * dz < 2.8 * 2.8) { this.boxHide[i] = now + 2500; this.burst(b.x, b.y, b.z, ['#ff5f6d', '#ffe14d', '#47e891', '#3fa9ff'], 12, 9, 7); if (!k.item && k.itemSpin <= 0) { k.itemSpin = .95; if (isMe) Snd.item(); } }
+        const dx = k.x - b.x, dz = k.z - b.z; if (dx * dx + dz * dz < 2.8 * 2.8) { this.boxHide[i] = now + BOX_RESPAWN; this.burst(b.x, b.y, b.z, ['#ff5f6d', '#ffe14d', '#47e891', '#3fa9ff'], 12, 9, 7); if (!k.item && k.itemSpin <= 0) { k.itemSpin = .95; if (isMe) Snd.item(); } }
       }
       if (k.itemSpin > 0) { k.itemSpin -= dt; if (isMe && Math.random() < .3) Snd.roll(); if (k.itemSpin <= 0) { const r = this.ranks(), rk = r.findIndex(e => e.pid === pid) + 1; k.item = rollItem(rk, r.length); if (k.item === 'triple') k.triple = 3; if (isMe) Snd.ready(); } }
     }
@@ -1895,8 +1899,9 @@ class RaceView {
     if (k.fin != null || !(this.tR > 0) || k.ghost > 0) return;
     const N = this.tr.N, OB = this.W.ob, near = idx => { let di = Math.abs(k.idx - idx); if (di > N / 2) di = N - di; return di < 18; };
     const kScale = k.giant > 0 ? 1.35 : 1;
+    const obsOn = !OBST_FIRST_LAP_ONLY || k.prog < N;   // 첫 바퀴에만 장애물!
     // 1) 고정 장애물 (길쭉한 통나무 등은 여러 구로 빈틈없이 검사!)
-    for (let oi = 0; oi < this.tr.obs.length; oi++) {
+    for (let oi = 0; obsOn && oi < this.tr.obs.length; oi++) {
       const o = this.tr.obs[oi];
       if (!near(o.idx) || this.W.obsState[oi].smashed) continue;
       const r = (OB.sr || 2.15) * kScale;
@@ -1910,7 +1915,7 @@ class RaceView {
       }
     }
     // 2) 움직이는 장애물 (자동차·범퍼카는 앞뒤 길이까지 3구로 검사!)
-    for (let mi = 0; mi < (this.movNow || []).length; mi++) {
+    for (let mi = 0; obsOn && mi < (this.movNow || []).length; mi++) {
       const p = this.movNow[mi]; if (!near(p.idx)) continue;
       const r = (OB.mr || 2.8) * kScale;
       if (OB.mlen) {
@@ -2033,7 +2038,7 @@ class RaceView {
       else {
         let inp;
         if (k.fin != null) inp = aiInput(k, this.tr, k.lane ?? (k.lane = (Math.random() - .5) * 6));
-        else if (AUTO) { if (k.lane == null) k.lane = (Math.random() - .5) * 6; dodge(k, this.tr); inp = aiInput(k, this.tr, k.lane); if (k.item && Math.random() < dt * .5) this.useItem(k, me); if (k.gauge >= .5) this.useBoost(k, true); }
+        else if (AUTO) { if (k.lane == null) k.lane = (Math.random() - .5) * 6; dodge(k, this.tr); inp = aiInput(k, this.tr, k.lane); if (k.item && Math.random() < dt * .9) this.useItem(k, me); if (k.gauge >= .5) this.useBoost(k, true); }
         else { const L = this.inp.l || this.keys.l, Rr = this.inp.r || this.keys.r, D = this.inp.d || this.keys.d; inp = { steer: (Rr ? 1 : 0) - (L ? 1 : 0), drift: !!D, brake: !!D && !L && !Rr }; }
         this.stepLocal(k, inp, dt, me, true, now);
         const lap = Math.floor(k.prog / N) + 1;
@@ -2050,7 +2055,7 @@ class RaceView {
       if (tR < 0) continue; const bk = b.k;
       if (Math.random() < dt * .3) bk.lane = clamp(bk.lane + (Math.random() - .5) * 4, -5, 5);
       dodge(bk, this.tr); this.stepLocal(bk, aiInput(bk, this.tr, bk.lane), dt, b.pid, false, now);
-      if (bk.item && !b.useAt) b.useAt = now + 1200 + Math.random() * 3200;
+      if (bk.item && !b.useAt) b.useAt = now + 700 + Math.random() * 1800;
       if (b.useAt && now > b.useAt) { b.useAt = 0; this.useItem(bk, b.pid); }
       if (bk.fin == null && bk.prog >= this.laps * N) { bk.fin = +tR.toFixed(2); bk.skill = .7; }
     }
@@ -2143,6 +2148,12 @@ class RaceView {
     }
     for (const b of this.bananas.values()) b.rotation.y += dt * 1.5;
     this.updateParts(dt);
+    if (OBST_FIRST_LAP_ONLY) {
+      const N = this.tr.N; let on;
+      if (k) on = k.fin == null && k.prog < N;
+      else { const rk = this.ranks(), cp = !this.overview && this.camPid && rk.find(e => e.pid === this.camPid); on = cp ? cp.prog < N : rk.some(e => e.prog < N); }
+      if (on !== this.W.obsOn) { this.W.setObs(on); if (k && !on && k.fin == null) this.msg('🎉 장애물 끝! 이제부터는 아이템 승부!', 2200); }
+    }
     this.W.update(dt, now, this.boxHide, this.cam, tR);
     this.updCam(dt, tR);
     if (this.R) this.R.render(this.sc, this.cam); else this.drawMini();
